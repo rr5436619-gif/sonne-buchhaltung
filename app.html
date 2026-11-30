@@ -811,6 +811,10 @@ Object.assign(T,{
  integOk:['السجل سليم ✓','Protokoll intakt ✓'],
  errReal:['لا يمكن حذف أو استبدال دفاتر فيها قيود حقيقية (حسب GoBD). صحّح الخطأ بقيد عكسي.','Bücher mit echten Buchungen können nicht gelöscht oder ersetzt werden (GoBD). Fehler bitte per Storno korrigieren.'],
  importTamper:['ملف النسخة الاحتياطية معدَّل أو تالف، لذلك لا يمكن استعادته.','Sicherungsdatei wurde verändert oder ist beschädigt – Wiederherstellung abgelehnt.'],
+ z3Btn:['تصدير لفحص الضرائب (GoBD Z3)','Export Betriebsprüfung (GoBD Z3)'],
+ z3Wait:['جارٍ تجهيز ملف التصدير…','Export wird erstellt…'],
+ berater:['رقم المستشار الضريبي في DATEV (اختياري)','DATEV-Beraternummer (optional)'],
+ mandant:['رقمك لدى المستشار الضريبي (اختياري)','DATEV-Mandantennummer (optional)'],
  eInvIn:['🧾 استيراد فاتورة إلكترونية (XRechnung / ZUGFeRD)','🧾 E-Rechnung einlesen (XRechnung / ZUGFeRD)'],
  eInvView:['فاتورة إلكترونية','E-Rechnung'],
  eInvFmt:['الصيغة','Format'],
@@ -836,7 +840,7 @@ Object.assign(T,{
  syncConflict:['يوجد اختلاف بين نسخة هذا الجهاز ونسخة السيرفر. تواصل مع الدعم.','Die Daten auf diesem Gerät weichen vom Server ab. Bitte Support kontaktieren.'],
  autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
 });
-Object.assign(TR.en,{eInvIn:'🧾 Import e-invoice (XRechnung / ZUGFeRD)',eInvView:'E-invoice',eInvFmt:'Format',eInvSeller:'Supplier',eInvCheck:'Entry pre-filled from the e-invoice, original file attached. Check the account and save.',eInvNoXml:'This PDF contains no e-invoice (ZUGFeRD). Attach it as a normal receipt.',eInvBad:'Could not read the e-invoice.',custMail:'Customer e-mail (for e-invoice)',xrMissing:'Missing for XRechnung:',docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
+Object.assign(TR.en,{z3Btn:'Tax audit export (GoBD Z3)',z3Wait:'Preparing export…',berater:'DATEV advisor number (optional)',mandant:'DATEV client number (optional)',eInvIn:'🧾 Import e-invoice (XRechnung / ZUGFeRD)',eInvView:'E-invoice',eInvFmt:'Format',eInvSeller:'Supplier',eInvCheck:'Entry pre-filled from the e-invoice, original file attached. Check the account and save.',eInvNoXml:'This PDF contains no e-invoice (ZUGFeRD). Attach it as a normal receipt.',eInvBad:'Could not read the e-invoice.',custMail:'Customer e-mail (for e-invoice)',xrMissing:'Missing for XRechnung:',docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
 const ACC_TR = {
@@ -1095,6 +1099,57 @@ function exportXRechnung(id){ const inv=S.invoices.find(x=>x.id===id); if(!inv) 
   const miss=[]; if(!s.firm) miss.push(t('firm')); if(!s.address) miss.push(t('address')); if(!s.email) miss.push('E-Mail'); if(!s.ustid&&!s.stnr) miss.push(t('stnr')); if(!s.iban) miss.push('IBAN'); if(!inv.custMail) miss.push(t('custMail'));
   if(miss.length) return toast(t('xrMissing')+' '+miss.join(', '));
   deliver(`XRechnung_${inv.no}.xml`, xrechnungXml(inv), 'application/xml'); log('xrechnung',{no:inv.no}); persist(); }
+/* ===== التصدير: DATEV (EXTF) وتصدير فحص الضرائب GoBD Z3 (GDPdU) ===== */
+const CP1252={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+function toCp1252(str){ const out=new Uint8Array(str.length); for(let i=0;i<str.length;i++){ const c=str.charCodeAt(i); out[i]= c<0x80||(c>=0xA0&&c<=0xFF) ? c : (CP1252[c]||0x3F); } return out; }
+function deliverBlob(name, blob){ try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast(t('saved')); }catch(e){ toast('⚠️'); } }
+const CRCT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRCT[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function makeZip(files){ const enc=new TextEncoder(), parts=[], cd=[]; let off=0; const d=new Date(), dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)), dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for(const f of files){ const nm=enc.encode(f.name), b=f.bytes, crc=crc32(b);
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,dt,true); h.setUint16(12,dd,true); h.setUint32(14,crc,true); h.setUint32(18,b.length,true); h.setUint32(22,b.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nm, b);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,dt,true); c.setUint16(14,dd,true); c.setUint32(16,crc,true); c.setUint32(20,b.length,true); c.setUint32(24,b.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer), nm); off+=30+nm.length+b.length; }
+  const cdl=cd.reduce((a,x)=>a+x.length,0), e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cdl,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'}); }
+const num2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const yearEntries=Y=>S.entries.filter(C.inYear(Y)).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
+function datevBU(e){ if(!e.tax) return ''; const as=C.acc(e.soll), ah=C.acc(e.haben); if((as&&as[6]===e.tax)||(ah&&ah[6]===e.tax)) return ''; return BU[e.tax]||''; }
+function exportDatev(){ const s=S.settings, Y=s.year, now=new Date(), p2=n=>String(n).padStart(2,'0');
+  const ts=`${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}${String(now.getMilliseconds()).padStart(3,'0')}`;
+  const es=yearEntries(Y); const from=es.length?es[0].date.replace(/-/g,''):Y+'0101', to=es.length?es[es.length-1].date.replace(/-/g,''):Y+'1231';
+  const head=['"EXTF"',700,21,'"Buchungsstapel"',13,ts,'','"RE"','"Sonne Buchhaltung"','""',String(s.berater||'').replace(/\D/g,''),String(s.mandant||'').replace(/\D/g,''),Y+'0101',4,from,to,csvq(('Sonne '+Y).slice(0,30)),'""',1,0,0,'"EUR"','','""','','',csvq(s.skr),'','','','""'].join(';');
+  const cols=['Umsatz (ohne Soll/Haben-Kz)','Soll/Haben-Kennzeichen','WKZ Umsatz','Kurs','Basis-Umsatz','WKZ Basis-Umsatz','Konto','Gegenkonto (ohne BU-Schlüssel)','BU-Schlüssel','Belegdatum','Belegfeld 1','Belegfeld 2','Skonto','Buchungstext'].join(';');
+  const rows=es.map(e=>[num2(e.amount),'"S"','"EUR"','','','',C.no(e.soll),C.no(e.haben),csvq(datevBU(e)),e.date.slice(8,10)+e.date.slice(5,7),csvq(String(e.beleg||'').replace(/[^A-Za-z0-9$&%*+\-\/]/g,'').slice(0,36)),'""','',csvq(String(e.text||'').slice(0,60))].join(';'));
+  deliverBlob(`EXTF_Buchungsstapel_${Y}_SKR${s.skr}.csv`, new Blob([toCp1252([head,cols,...rows].join('\r\n')+'\r\n')],{type:'text/csv'})); log('export',{text:'DATEV EXTF '+Y}); persist(); }
+async function exportZ3(){ const s=S.settings, Y=s.year, es=yearEntries(Y), enc=new TextEncoder(), dDot=d=>d?d.split('-').reverse().join('.'):'';
+  toast(t('z3Wait'));
+  const byId=new Map(S.entries.map(e=>[e.id,e])), an=k=>{ const a=C.acc(k); return a?a[3]:''; };
+  const line=a=>a.join(';')+'\r\n';
+  const buch=es.map(e=>line([e.n, dDot(e.date), csvq(e.beleg), csvq(e.text), C.no(e.soll), csvq(an(e.soll)), C.no(e.haben), csvq(an(e.haben)), num2(e.amount), csvq(e.tax||''), e.storno&&byId.get(e.storno)?byId.get(e.storno).n:'', csvq(e.created||''), csvq(e.doc?e.doc.h:'')])).join('');
+  const kont=C.list.slice().sort((a,b)=>C.no(a[0]).localeCompare(C.no(b[0]))).map(a=>line([C.no(a[0]), csvq(a[3]), csvq(a[5]||'')])).join('');
+  const invs=S.invoices.filter(i=>i.date.slice(0,4)===Y), rech=invs.map(i=>{ const tt=invTotals(i); return line([csvq(i.no), dDot(i.date), csvq(i.customer), csvq(i.custUstid||''), num2(tt.net), num2(tt.tax), num2(tt.gross), csvq(i.paid?String(i.paid):''), csvq(i.cancelled?String(i.cancelled):'')]); }).join('');
+  const prot=S.audit.map((a,k)=>line([k+1, csvq(a.ts), csvq(a.action), csvq(String((a.data&&(a.data.text||a.data.no||(a.data.after&&a.data.after.text)))||'')), csvq(a.h||'')])).join('');
+  const files=[{name:'buchungen.csv',bytes:enc.encode(buch)},{name:'konten.csv',bytes:enc.encode(kont)},{name:'rechnungen.csv',bytes:enc.encode(rech)},{name:'protokoll.csv',bytes:enc.encode(prot)}];
+  for(const e of es){ if(!e.doc) continue; let rec=await docGetLocal(e.doc.h);
+    if(!rec){ const au=syncAuth(); if(au&&!needConsent()&&SHOP.syncUrl){ try{ const r=await syncCall('/doc-get',{auth:au,hash:e.doc.h}); if(r.status===200) rec={mime:r.d.mime,data:r.d.data}; }catch(x){} } }
+    if(rec && !files.some(f=>f.name.includes(e.doc.h.slice(0,16)))) files.push({name:`belege/${e.doc.h.slice(0,16)}.${rec.mime==='application/pdf'?'pdf':rec.mime==='application/xml'?'xml':'jpg'}`, bytes:b64bytes(rec.data)}); }
+  const X=v=>String(v??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const col=(n,type,key)=>`<${key?'VariablePrimaryKey':'VariableColumn'}><Name>${n}</Name>${type==='N'?'<Numeric/>':type==='N2'?'<Numeric><Accuracy>2</Accuracy></Numeric>':type==='D'?'<Date><Format>DD.MM.YYYY</Format></Date>':'<AlphaNumeric/>'}</${key?'VariablePrimaryKey':'VariableColumn'}>`;
+  const table=(url,name,desc,cols,valid)=>`<Table><URL>${url}</URL><Name>${name}</Name><Description>${X(desc)}</Description>${valid?`<Validity><Range><From>01.01.${Y}</From><To>31.12.${Y}</To></Range><Format>DD.MM.YYYY</Format></Validity>`:''}<UTF8/><DecimalSymbol>,</DecimalSymbol><DigitGroupingSymbol>.</DigitGroupingSymbol><VariableLength><ColumnDelimiter>;</ColumnDelimiter><RecordDelimiter>&#13;&#10;</RecordDelimiter><TextEncapsulator>"</TextEncapsulator>${cols.map((c,i)=>col(c[0],c[1],i===0)).join('')}</VariableLength></Table>`;
+  const idx=`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE DataSet SYSTEM "gdpdu-01-08-2002.dtd">
+<DataSet><Version>1.0</Version><DataSupplier><Name>${X(s.firm||'-')}</Name><Location>${X(String(s.address||'-').replace(/\n/g,', '))}</Location><Comment>${X(`Datenträgerüberlassung nach GoBD (Z3), Geschäftsjahr ${Y}, Kontenrahmen SKR${s.skr}, erstellt mit Sonne Buchhaltung am ${new Date().toLocaleString('de-DE')}`)}</Comment></DataSupplier>
+<Media><Name>Sonne Buchhaltung ${Y}</Name>
+${table('buchungen.csv','Buchungen','Journal aller Buchungen (Bruttobetrag, Steuerschlüssel)',[['Nr','N'],['Datum','D'],['Belegnummer','A'],['Buchungstext','A'],['Sollkonto','N'],['Sollkonto_Bezeichnung','A'],['Habenkonto','N'],['Habenkonto_Bezeichnung','A'],['Betrag','N2'],['Steuerschluessel','A'],['Storno_von_Nr','N'],['Erfasst_am','A'],['Beleg_SHA256','A']],true)}
+${table('konten.csv','Konten','Kontenplan SKR'+s.skr,[['Konto','N'],['Bezeichnung','A'],['Kontotyp','A']],false)}
+${table('rechnungen.csv','Rechnungen','Ausgangsrechnungen',[['Rechnungsnummer','A'],['Datum','D'],['Kunde','A'],['USt_IdNr_Kunde','A'],['Netto','N2'],['Umsatzsteuer','N2'],['Brutto','N2'],['Bezahlt_am','A'],['Storniert_am','A']],true)}
+${table('protokoll.csv','Aenderungsprotokoll','Unveraenderbares Aenderungsprotokoll mit SHA-256-Verkettung',[['Nr','N'],['Zeitpunkt','A'],['Aktion','A'],['Beschreibung','A'],['SHA256','A']],false)}
+</Media></DataSet>`;
+  files.unshift({name:'index.xml',bytes:enc.encode(idx)},{name:'gdpdu-01-08-2002.dtd',bytes:enc.encode(await (await fetch('gdpdu-01-08-2002.dtd')).text())});
+  deliverBlob(`GoBD_Z3_${(s.firm||'Export').replace(/[^\w-]+/g,'_')}_${Y}.zip`, makeZip(files)); log('export',{text:'GoBD Z3 '+Y}); persist(); }
 function showFormDoc(){ const el=document.getElementById('docName'); if(el) el.textContent = formDoc ? '📎 '+formDoc.name : ''; }
 document.addEventListener('change', ev=>{ if(ev.target && ev.target.id==='avvChk' && ev.target.checked){
   S.settings.avv={v:AVV_V, at:new Date().toISOString()}; log('avv-consent',{text:'AVV/Datenschutz '+AVV_V}); persist(); toast(t('avvOk')); render(); doPull(false); } });
@@ -1235,6 +1290,7 @@ function vJournal(){
       <input id="jQ" placeholder="${t('search')}" value="${esc(jFilter.q)}">
       <button class="btn" id="jCsv">${t('csvSb')}</button>
     </div>
+    <div class="btns" style="margin-bottom:8px"><button class="btn" id="jDatev">⬇ DATEV (EXTF)</button><button class="btn" id="jZ3">⬇ ${t('z3Btn')}</button></div>
     <div class="btns" style="margin-bottom:12px"><label class="btn" style="margin:0;color:var(--ink)">⬆️ ${t('impBank')}<input type="file" id="jImp" accept=".csv,.txt,text/csv" hidden></label></div>
     ${journalTable(rows, true)}
   </div>`;
@@ -1287,6 +1343,8 @@ bind.journal = () => {
   $('#jM').onchange = ev => { jFilter.m=ev.target.value; render(); };
   $('#jQ').onchange = ev => { jFilter.q=ev.target.value; render(); };
   $('#jCsv').onclick = exportCsv;
+  $('#jDatev').onclick = exportDatev;
+  $('#jZ3').onclick = exportZ3;
   bindRowActions();
 };
 function bindRowActions(){
@@ -1489,7 +1547,7 @@ function vSettings(){
   const s=S.settings; const f=(k,type='text')=>`<div><label>${t(k)}</label><input data-s="${k}" type="${type}" value="${esc(s[k])}"></div>`;
   return `<div class="note" id="syncNote">${syncText()}</div>
   <div class="card"><h2>${t('firm')}</h2><div class="grid g3">${f('firm')}${f('owner')}<div><label>${t('address')}</label><textarea data-s="address" rows="2">${esc(s.address)}</textarea></div>
-  ${f('stnr')}${f('ustid')}${f('phone')}${f('email')}${f('bankName')}${f('iban')}${f('bic')}${f('prefix')}${f('terms','number')}
+  ${f('stnr')}${f('ustid')}${f('phone')}${f('email')}${f('bankName')}${f('iban')}${f('bic')}${f('prefix')}${f('terms','number')}${f('berater')}${f('mandant')}
   <div><label>${t('skr')}</label><select data-s="skr"><option value="03" ${s.skr==='03'?'selected':''}>SKR 03</option><option value="04" ${s.skr==='04'?'selected':''}>SKR 04</option></select></div>
   <div><label>${t('klein')}</label><select data-s="klein"><option value="0" ${!s.klein?'selected':''}>${t('kleinNo')}</option><option value="1" ${s.klein?'selected':''}>${t('kleinYes')}</option></select></div>
   </div><div class="btns" style="margin-top:14px"><button class="btn p" id="sSave">${t('save')}</button></div></div>
@@ -1500,7 +1558,7 @@ function vSettings(){
   ${licensed()?`<p style="margin:0"><span class="tag ok">${t('licOk')}</span>${s.act&&s.act.key?` <span class="mono sub">${esc(s.act.key.slice(0,8))}…</span>`:''}</p>`:`${trialBanner()}<p class="sub">${t('codeInfo')}</p>
   <div class="row" style="grid-template-columns:1fr auto"><input id="licIn" class="mono" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off"><button class="btn p" id="licBtn">${t('activate')}</button></div>`}</div>
   <div class="card"><h2>${t('help')}</h2><ol style="margin:0;padding-inline-start:20px">${[1,2,3,4,5,6].map(n=>t('help'+n)).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v2.1</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
+  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v2.2</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
   <div class="card"><h2>${t('legal')}</h2><p class="sub" style="margin:0">${t('legalText')}</p></div>
   <div class="card"><h2>${t('audit')} ${INTEG.ok?`<span class="tag ok">${t('integOk')}</span>`:`<span class="tag bad">${t('integBad')}</span>`}</h2><p class="sub">${t('autoLockInfo')}</p><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
 }
