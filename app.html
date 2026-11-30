@@ -811,6 +811,11 @@ Object.assign(T,{
  integOk:['السجل سليم ✓','Protokoll intakt ✓'],
  errReal:['لا يمكن حذف أو استبدال دفاتر فيها قيود حقيقية (حسب GoBD). صحّح الخطأ بقيد عكسي.','Bücher mit echten Buchungen können nicht gelöscht oder ersetzt werden (GoBD). Fehler bitte per Storno korrigieren.'],
  importTamper:['ملف النسخة الاحتياطية معدَّل أو تالف، لذلك لا يمكن استعادته.','Sicherungsdatei wurde verändert oder ist beschädigt – Wiederherstellung abgelehnt.'],
+ docAttach:['📎 إرفاق مستند (صورة أو PDF)','📎 Beleg anhängen (Bild oder PDF)'],
+ docTitle:['المستند','Beleg'],
+ docMissing:['المستند غير موجود على هذا الجهاز، ولم يُعثر عليه على السيرفر.','Beleg ist auf diesem Gerät nicht vorhanden und wurde auf dem Server nicht gefunden.'],
+ docBig:['الملف كبير جداً (الحد حوالي 1 ميغابايت). صوّر الصفحة بدقة أقل.','Datei zu groß (max. ca. 1 MB).'],
+ docType:['يُقبل فقط صورة أو ملف PDF.','Nur Bilder oder PDF.'],
  avvAsk:['☁️ لتفعيل الحفظ التلقائي لدفاترك على السيرفر: أوافق على','☁️ Server-Sicherung aktivieren: Ich stimme zu –'],
  avvLink:['اتفاقية معالجة البيانات (AVV) وسياسة الخصوصية','Auftragsverarbeitungsvertrag (AVV) und Datenschutzerklärung'],
  avvOk:['تم تفعيل الحفظ على السيرفر ✓','Server-Sicherung aktiviert ✓'],
@@ -822,7 +827,7 @@ Object.assign(T,{
  syncConflict:['يوجد اختلاف بين نسخة هذا الجهاز ونسخة السيرفر. تواصل مع الدعم.','Die Daten auf diesem Gerät weichen vom Server ab. Bitte Support kontaktieren.'],
  autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
 });
-Object.assign(TR.en,{avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
+Object.assign(TR.en,{docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
 const ACC_TR = {
@@ -922,6 +927,8 @@ function verifyBooks(st){
   if(!seenHash) return {ok: !(st.settings&&st.settings.chainV) || !(st.entries||[]).length, why:'nochain'};
   const es=st.entries||[]; if(es.length!==map.size) return {ok:false, why:'count'};
   for(const e of es){ if(map.get(e.id)!==efPick(e)) return {ok:false, why:'entry'}; }
+  const att=new Map(); for(const a of au){ if(a.h && a.action==='attach' && a.data) att.set(a.data.id, a.data.doc); }
+  for(const e of es){ if((e.doc&&e.doc.h||null)!==(att.get(e.id)||null)) return {ok:false, why:'doc'}; }
   return {ok:true}; }
 let INTEG={ok:true};
 /* إقفال تلقائي: بعد يوم 10 من كل شهر يُقفل الشهر قبل الماضي (بعد انتهاء موعد إقرار UStVA) */
@@ -946,7 +953,7 @@ const needConsent=()=>!!(SHOP.syncUrl && syncAuth() && !(S.settings.avv && S.set
 function schedulePush(){ if(!SHOP.syncUrl||!syncAuth()||needConsent()) return; clearTimeout(pushT); pushT=setTimeout(doPush,3000); }
 async function doPush(){ const au=syncAuth(); if(pushing||!au||needConsent()||!INTEG.ok||!navigator.onLine||!realCount()||!S.audit.some(a=>a.h)) return;
   pushing=true; try{ const r=await syncCall('/push',{auth:au,state:S});
-    if(r.status===200) syncMeta={at:new Date().toISOString(), n:r.d.n, h:r.d.h, err:''};
+    if(r.status===200){ syncMeta={at:new Date().toISOString(), n:r.d.n, h:r.d.h, err:'', docs:syncMeta.docs||[]}; setTimeout(uploadDocs,500); }
     else if(r.status===409){ pushing=false; return doPull(true); }
     else syncMeta.err=r.d.error||('http '+r.status);
   }catch(e){ syncMeta.err='offline'; } pushing=false; saveMeta(); updateSyncNote(); }
@@ -956,7 +963,7 @@ async function doPull(fromConflict){ const au=syncAuth(); if(!au||needConsent()|
     else if(r.d.empty||!r.d.state){ if(!fromConflict) schedulePush(); }
     else { const srv=r.d.state;
       if(!verifyBooks(srv).ok) syncMeta.err='server-integrity';
-      else if(srv.audit.length===S.audit.length && auditPrefix(S.audit,srv.audit)) syncMeta={at:r.d.updated, n:r.d.n, h:r.d.h, err:''};
+      else if(srv.audit.length===S.audit.length && auditPrefix(S.audit,srv.audit)) syncMeta={at:r.d.updated, n:r.d.n, h:r.d.h, err:'', docs:syncMeta.docs||[]};
       else if(realCount()===0 || auditPrefix(S.audit, srv.audit)){ adoptServer(srv, r.d); toast(t('syncLoaded')); }
       else if(auditPrefix(srv.audit, S.audit)){ if(!fromConflict) schedulePush(); }
       else { syncMeta.err='conflict'; toast(t('syncConflict')); } }
@@ -964,13 +971,37 @@ async function doPull(fromConflict){ const au=syncAuth(); if(!au||needConsent()|
 function adoptServer(srv, info){ const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart, lang:S.settings.lang};
   S=Object.assign(blank(), srv, {settings:Object.assign(blank().settings, srv.settings, keep)});
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C=makeCore(S); INTEG=verifyBooks(S);
-  syncMeta={at:info.updated, n:info.n, h:info.h, err:''}; render(); }
+  syncMeta={at:info.updated, n:info.n, h:info.h, err:'', docs:syncMeta.docs||[]}; render(); }
 function syncText(){ if(!SHOP.syncUrl) return t('storageNote'); if(!syncAuth()) return t('syncTrial');
   if(needConsent()) return `<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0"><input type="checkbox" id="avvChk" style="width:auto;margin-top:3px"><span>${t('avvAsk')} <a href="avv.html" target="_blank" rel="noopener">${t('avvLink')}</a></span></label>`;
   if(syncMeta.err) return `⚠️ ${t('syncErr')} <span class="mono">${esc(syncMeta.err)}</span>${syncMeta.at?` · ${t('syncLast')} ${esc(new Date(syncMeta.at).toLocaleString('de-DE'))}`:''}`;
   return syncMeta.at ? `☁️ ${t('syncOk')} ${t('syncLast')} <span class="num">${esc(new Date(syncMeta.at).toLocaleString('de-DE'))}</span>` : `☁️ ${t('syncOk')}`; }
 function updateSyncNote(){ const el=document.getElementById('syncNote'); if(el) el.innerHTML=syncText(); }
-window.addEventListener('online', ()=>schedulePush());
+window.addEventListener('online', ()=>{ schedulePush(); uploadDocs(); });
+/* ===== GoBD: المستندات (Belege) — محفوظة في المتصفح (IndexedDB) وعلى السيرفر، مختومة بالبصمة ===== */
+let DOCDB=null, formDoc=null, upDocs=false;
+function docDb(){ if(!DOCDB) DOCDB=new Promise((res,rej)=>{ const r=indexedDB.open('sonne-belege',1); r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); return DOCDB; }
+async function docPutLocal(h,rec){ const db=await docDb(); return new Promise((res,rej)=>{ const tx=db.transaction('d','readwrite'); tx.objectStore('d').put(rec,h); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function docGetLocal(h){ try{ const db=await docDb(); return await new Promise(res=>{ const q=db.transaction('d').objectStore('d').get(h); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+const b64bytes = b64 => Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+async function b64hash(b64){ const d=await crypto.subtle.digest('SHA-256', b64bytes(b64)); return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function storeDoc(data, mime, name){ if(data.length>1400000) throw 'size'; const h=await b64hash(data); name=String(name||'beleg').slice(0,80); await docPutLocal(h,{mime,data,name}); return {h,mime,name}; }
+async function fileToDoc(file){ const ty=file.type||'';
+  if(ty.startsWith('image/')) return storeDoc(await shrinkImage(file), 'image/jpeg', file.name);
+  if(ty==='application/pdf'){ const data=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.onerror=rej; fr.readAsDataURL(file); }); return storeDoc(data, ty, file.name); }
+  throw 'type'; }
+function attachDoc(e, d){ e.doc=d; log('attach',{id:e.id, doc:d.h, mime:d.mime, name:d.name, text:e.text}); syncMeta.docs=syncMeta.docs||[]; if(!syncMeta.docs.includes(d.h)) syncMeta.docs.push(d.h); saveMeta(); setTimeout(uploadDocs, 4000); }
+async function uploadDocs(){ const au=syncAuth(); if(upDocs||!au||needConsent()||!SHOP.syncUrl||!navigator.onLine||!(syncMeta.docs||[]).length) return; upDocs=true;
+  try{ while(syncMeta.docs.length){ const h=syncMeta.docs[0]; const rec=await docGetLocal(h);
+      if(rec){ const r=await syncCall('/doc-put',{auth:au,hash:h,mime:rec.mime,data:rec.data}); if(r.status!==200) break; }
+      syncMeta.docs.shift(); saveMeta(); } }catch(e){} upDocs=false; }
+async function openDoc(h){ let rec=await docGetLocal(h);
+  if(!rec){ const au=syncAuth(); if(au && !needConsent() && SHOP.syncUrl){ try{ const r=await syncCall('/doc-get',{auth:au,hash:h}); if(r.status===200 && r.d.data && (await b64hash(r.d.data))===h){ rec={mime:r.d.mime,data:r.d.data,name:'beleg'}; await docPutLocal(h,rec); } }catch(e){} } }
+  if(!rec) return toast(t('docMissing'));
+  if((await b64hash(rec.data))!==h) return toast(t('integBad'));
+  const u=URL.createObjectURL(new Blob([b64bytes(rec.data)],{type:rec.mime})), fn='beleg-'+h.slice(0,8)+(rec.mime==='application/pdf'?'.pdf':'.jpg');
+  modal(`<h2>📎 ${t('docTitle')}</h2>${rec.mime.startsWith('image/')?`<img src="${u}" style="max-width:100%;border-radius:8px">`:`<p class="sub">PDF</p>`}<p class="sub mono" style="word-break:break-all">SHA-256: ${h}</p><div class="btns" style="margin-top:12px"><a class="btn p" href="${u}" download="${fn}" target="_blank" rel="noopener">⬇ ${esc(fn)}</a><button class="btn" onclick="closeModal()">${t('close')}</button></div>`); }
+function showFormDoc(){ const el=document.getElementById('docName'); if(el) el.textContent = formDoc ? '📎 '+formDoc.name : ''; }
 document.addEventListener('change', ev=>{ if(ev.target && ev.target.id==='avvChk' && ev.target.checked){
   S.settings.avv={v:AVV_V, at:new Date().toISOString()}; log('avv-consent',{text:'AVV/Datenschutz '+AVV_V}); persist(); toast(t('avvOk')); render(); doPull(false); } });
 
@@ -1088,6 +1119,7 @@ function vJournal(){
   <div class="card">
     <h2>${e?t('edit'):t('newEntry')}</h2>
     ${e?'':`<div class="btns" style="margin-bottom:10px"><label class="btn p" id="scanLbl" style="margin:0">${t('scanBtn')}<input type="file" id="scanIn" accept="image/*" capture="environment" hidden></label></div>`}
+    <div class="btns" style="margin-bottom:10px;align-items:center"><label class="btn" style="margin:0">${t('docAttach')}<input type="file" id="docIn" accept="image/*,application/pdf" hidden></label><span id="docName" class="sub"></span></div>
     <div class="tpl"><span class="sub" style="align-self:center">${t('quick')}</span>${TPL.map((x,i)=>`<button data-tpl="${i}">${t(x[0])}</button>`).join('')}</div>
     <div class="row" style="grid-template-columns:130px 110px 1fr">
       <div><label>${t('date')}</label><input type="date" id="fDate" value="${e?e.date:today()}"></div>
@@ -1117,7 +1149,7 @@ function journalTable(rows, actions){
   if(!rows.length) return `<div class="sub">${t('noData')}</div>`;
   return `<div class="tw"><table><thead><tr><th>${t('date')}</th><th>${t('beleg')}</th><th>${t('text')}</th><th>${t('soll')}</th><th>${t('haben')}</th><th class="r">${t('amount')}</th><th>${t('tax')}</th>${actions?'<th></th>':''}</tr></thead><tbody>
   ${rows.map(e=>`<tr><td class="num">${dDe(e.date)}</td><td class="mono">${esc(e.beleg)}</td><td>${esc(e.text)}${e.storno?` <span class="tag bad">${t('storno')}</span>`:''}</td><td>${accLabel(e.soll)}</td><td>${accLabel(e.haben)}</td><td class="r">${eur(e.amount)}</td><td>${e.tax?`<span class="tag">${e.tax}</span>`:''}</td>
-  ${actions?`<td style="white-space:nowrap">${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`}</td>`:''}</tr>`).join('')}
+  ${actions?`<td style="white-space:nowrap">${e.doc?`<button class="btn s" data-doc="${e.doc.h}" title="${esc(e.doc.name)}">📎</button> `:`<label class="btn s" style="margin:0" title="${t('docAttach')}">📎+<input type="file" data-atin="${e.id}" accept="image/*,application/pdf" hidden></label> `}${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`}</td>`:''}</tr>`).join('')}
   </tbody></table></div>`;
 }
 function entryFromForm(){
@@ -1136,6 +1168,8 @@ function cashCheck(){ const b=C.balances(); let run=0; const es=S.entries.filter
 const bind = {};
 bind.dash = () => { const d=$('#demoLink'); if(d) d.onclick=(ev)=>{ev.preventDefault(); loadDemo();}; const b=$('#smBk'); if(b) b.onclick=doBackup; };
 bind.journal = () => {
+  const di=$('#docIn'); if(di) di.onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return; try{ formDoc=await fileToDoc(f); showFormDoc(); }catch(x){ toast(x==='size'?t('docBig'):t('docType')); } };
+  showFormDoc();
   const sc=$('#scanIn'); if(sc) sc.onchange=ev=>{ const f=ev.target.files[0]; if(f) scanInvoice(f); ev.target.value=''; };
   const ji=$('#jImp'); if(ji) ji.onchange=ev=>{ const f=ev.target.files[0]; if(f) importBank(f); ev.target.value=''; };
   const prev = () => { const e = entryFromForm(); if(!(e.amount>0) || e.soll===e.haben){ $('#fPrev').textContent=''; return; }
@@ -1148,12 +1182,13 @@ bind.journal = () => {
   prev();
   $('#fSave').onclick = () => {
     const e = entryFromForm(); const err = validate(e, !editId); if(err) return toast(err);
-    if(editId){ const old=S.entries.find(x=>x.id===editId); if(isLocked(old.date)) return toast(t('errLocked')); log('update',{before:{...old},after:e}); Object.assign(old,e); editId=null; }
-    else addEntry(e);
+    if(editId){ const old=S.entries.find(x=>x.id===editId); if(isLocked(old.date)) return toast(t('errLocked')); log('update',{before:{...old},after:e}); Object.assign(old,e); if(formDoc){ attachDoc(old, formDoc); } editId=null; }
+    else { const ne=addEntry(e); if(formDoc){ attachDoc(ne, formDoc); } }
+    formDoc=null;
     if(INTEG.ok) autoLock(); persist(); if(!cashCheck()) toast(t('cashNeg')); else toast(t('saved'));
     render(); setTimeout(()=>{ const f=$('#fAmt'); f&&f.focus(); },50);
   };
-  const c=$('#fCancel'); if(c) c.onclick=()=>{ editId=null; render(); };
+  const c=$('#fCancel'); if(c) c.onclick=()=>{ editId=null; formDoc=null; render(); };
   $('#jM').onchange = ev => { jFilter.m=ev.target.value; render(); };
   $('#jQ').onchange = ev => { jFilter.q=ev.target.value; render(); };
   $('#jCsv').onclick = exportCsv;
@@ -1162,6 +1197,9 @@ bind.journal = () => {
 function bindRowActions(){
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ editId=b.dataset.ed; view='journal'; render(); window.scrollTo(0,0); });
   /* GoBD: لا حذف للقيود — التصحيح فقط بقيد عكسي (Storno) */
+  document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>openDoc(b.dataset.doc));
+  document.querySelectorAll('[data-atin]').forEach(inp=>inp.onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; const e=S.entries.find(x=>x.id===inp.dataset.atin); if(!f||!e||e.doc) return;
+    try{ const d=await fileToDoc(f); attachDoc(e,d); persist(); toast(t('saved')); render(); }catch(x){ toast(x==='size'?t('docBig'):t('docType')); } });
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const e=S.entries.find(x=>x.id===b.dataset.st); if(!e) return;
     confirmBox(`${t('storno')}: ${esc(e.text)} (${fmt(e.amount)} €)?`, ()=>{ stornoEntry(e); persist(); render(); }); });
 }
@@ -1366,7 +1404,7 @@ function vSettings(){
   ${licensed()?`<p style="margin:0"><span class="tag ok">${t('licOk')}</span>${s.act&&s.act.key?` <span class="mono sub">${esc(s.act.key.slice(0,8))}…</span>`:''}</p>`:`${trialBanner()}<p class="sub">${t('codeInfo')}</p>
   <div class="row" style="grid-template-columns:1fr auto"><input id="licIn" class="mono" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off"><button class="btn p" id="licBtn">${t('activate')}</button></div>`}</div>
   <div class="card"><h2>${t('help')}</h2><ol style="margin:0;padding-inline-start:20px">${[1,2,3,4,5,6].map(n=>t('help'+n)).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v1.9</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
+  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v2.0</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
   <div class="card"><h2>${t('legal')}</h2><p class="sub" style="margin:0">${t('legalText')}</p></div>
   <div class="card"><h2>${t('audit')} ${INTEG.ok?`<span class="tag ok">${t('integOk')}</span>`:`<span class="tag bad">${t('integBad')}</span>`}</h2><p class="sub">${t('autoLockInfo')}</p><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
 }
@@ -1462,6 +1500,7 @@ async function scanInvoice(file){
   const btn=$('#scanLbl'); if(btn) btn.classList.add('busy'); toast(t('scanWait'));
   let data;
   try{ const image=await shrinkImage(file);
+    try{ formDoc=await storeDoc(image,'image/jpeg',file.name||'scan.jpg'); showFormDoc(); }catch(x){}
     const r=await fetch(SHOP.scanUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:a.key,activation_id:a.id,image,mime:'image/jpeg'})});
     data=await r.json().catch(()=>({}));
     if(r.status===403) { if(btn) btn.classList.remove('busy'); return toast(t('scanLic')); }

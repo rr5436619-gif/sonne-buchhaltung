@@ -30,6 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0} th,td{b
 <table>
 <tr><th>Datenart</th><th>Zweck</th><th>Rechtsgrundlage</th><th>Speicherdauer</th></tr>
 <tr><td>Buchungen, Rechnungen, Firmendaten, Änderungsprotokoll (nur mit Lizenz und Zustimmung)</td><td>Server-Sicherung und Wiederherstellung auf neuen Geräten</td><td>Art. 6 Abs. 1 lit. b DSGVO, Art. 28 DSGVO</td><td>Bis zum Ende der gesetzlichen Aufbewahrungsfrist (bis zu 10 Jahre, § 147 AO, § 257 HGB) bzw. nach Weisung des Kunden</td></tr>
+<tr><td>Angehängte Belege (Bilder, PDF), nur mit Lizenz und Zustimmung</td><td>Belegfunktion nach GoBD, Abruf auf anderen Geräten</td><td>Art. 6 Abs. 1 lit. b DSGVO, Art. 28 DSGVO</td><td>Bis zum Ende der gesetzlichen Aufbewahrungsfrist für Buchungsbelege (§ 147 AO) bzw. nach Weisung des Kunden</td></tr>
 <tr><td>Lizenzschlüssel und Aktivierungs-ID</td><td>Prüfung der Lizenz, Zuordnung der Sicherung</td><td>Art. 6 Abs. 1 lit. b DSGVO</td><td>Laufzeit der Lizenz</td></tr>
 <tr><td>Fotos von Belegen (KI-Erfassung, freiwillig)</td><td>Auslesen von Datum, Betrag, Lieferant</td><td>Art. 6 Abs. 1 lit. b DSGVO</td><td>Beim KI-Anbieter Anthropic: automatische Löschung innerhalb von 30 Tagen; keine Nutzung zum Training von KI-Modellen</td></tr>
 <tr><td>Technische Daten (IP-Adresse, Zeitpunkt, Browser)</td><td>Auslieferung der App und Sicherheit</td><td>Art. 6 Abs. 1 lit. f DSGVO</td><td>Nach den Fristen der Hosting-Anbieter</td></tr>
@@ -50,7 +51,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0} th,td{b
 <h3>§ 1 Gegenstand und Dauer</h3>
 <p>Der Auftragsverarbeiter speichert die Buchhaltungsdaten des Verantwortlichen auf einem Server (Sicherung und Wiederherstellung). Der Vertrag gilt, solange eine Lizenz besteht und Daten gespeichert sind.</p>
 <h3>§ 2 Art der Daten und Betroffene</h3>
-<ul><li>Daten: Buchungen, Belegnummern, Buchungstexte, Rechnungen, Kunden- und Lieferantennamen, Anschriften, Steuernummern, Bankverbindungen des Verantwortlichen, Änderungsprotokoll.</li>
+<ul><li>Daten: Buchungen, Belegnummern, Buchungstexte, Rechnungen, Kunden- und Lieferantennamen, Anschriften, Steuernummern, Bankverbindungen des Verantwortlichen, Änderungsprotokoll, angehängte Belege (Bilder, PDF).</li>
 <li>Betroffene: Kunden, Lieferanten, Geschäftspartner und Beschäftigte des Verantwortlichen, soweit in den Buchungen genannt.</li></ul>
 <h3>§ 3 Weisungen</h3>
 <p>Der Auftragsverarbeiter verarbeitet die Daten nur auf dokumentierte Weisung des Verantwortlichen. Die Nutzung der App gilt als Weisung. Hält der Auftragsverarbeiter eine Weisung für rechtswidrig, informiert er den Verantwortlichen unverzüglich.</p>
@@ -78,7 +79,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0} th,td{b
 <tr><td>Zugriffskontrolle</td><td>Jeder Kunde erreicht nur seine eigenen Daten; Zuordnung über eine SHA-256-Kennung des Lizenzschlüssels; jede Anfrage prüft die Lizenz</td></tr>
 <tr><td>Weitergabekontrolle</td><td>Übertragung nur verschlüsselt über HTTPS/TLS</td></tr>
 <tr><td>Eingabekontrolle</td><td>Lückenloses Änderungsprotokoll mit SHA-256-Verkettung; der Server prüft die Kette und lehnt veränderte Daten ab</td></tr>
-<tr><td>Unveränderbarkeit (GoBD)</td><td>Datenbank-Trigger verbieten das Ändern und Löschen von Protokolleinträgen und Wochensicherungen; Korrekturen nur per Storno</td></tr>
+<tr><td>Unveränderbarkeit (GoBD)</td><td>Datenbank-Trigger verbieten das Ändern und Löschen von Protokolleinträgen, Wochensicherungen und Belegen; jeder Beleg ist über seine SHA-256-Prüfsumme mit der Buchung verknüpft; Korrekturen nur per Storno</td></tr>
 <tr><td>Verfügbarkeit</td><td>Daten zusätzlich im Browser des Kunden; wöchentliche Vollsicherung auf dem Server; Wiederherstellung über D1 Time Travel</td></tr>
 <tr><td>Trennungskontrolle</td><td>Daten jedes Kunden getrennt nach Kennung gespeichert</td></tr>
 <tr><td>Datenminimierung</td><td>In der Testphase und ohne Zustimmung keine Übertragung an den Server</td></tr>
