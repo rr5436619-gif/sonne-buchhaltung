@@ -806,6 +806,14 @@ Object.assign(TR.vi,{"devBy": "Phát triển & bản quyền", "about": "Giới 
 const LANGS = [['ar','العربية'],['de','Deutsch'],['en','English'],['es','Español'],['tr','Türkçe'],['fa','فارسی'],['ps','پښتو'],['hi','हिन्दी'],['vi','Tiếng Việt']];
 const RTL = ['ar','fa','ps'];
 const ACC_EN = {"bueroAus": "Office furniture", "laden": "Shop fittings", "gwg": "Low-value assets", "masch": "Machinery", "pkw": "Cars", "kasse": "Cash", "bank": "Bank", "transit": "Cash in transit", "ford": "Trade receivables", "vst7": "Input VAT 7%", "vst19": "Input VAT 19%", "darlehen": "Bank loans", "verb": "Trade payables", "sverb": "Other liabilities", "ust7": "Output VAT 7%", "ust19": "Output VAT 19%", "ustvz": "VAT prepayments", "kapital": "Owner capital", "eb": "Opening balances", "privat": "Private withdrawals", "einlage": "Private contributions", "erl19": "Sales 19% VAT", "erl7": "Sales 7% VAT", "erl0": "Tax-exempt sales", "erligl": "Tax-free intra-EU supplies", "erlklein": "Sales as small business (\u00a719)", "sonstErtrag": "Other operating income", "zinsertrag": "Interest income", "we19": "Goods purchased 19% VAT", "we7": "Goods purchased 7% VAT", "we0": "Goods purchased (no VAT)", "gehalt": "Salaries", "sozial": "Social security contributions", "miete": "Rent", "energie": "Gas, electricity, water", "versich": "Insurance", "beitraege": "Fees and memberships", "kfzsteuer": "Vehicle tax", "kfz": "Vehicle running costs / fuel", "kfzrep": "Vehicle repairs", "werbung": "Advertising", "bewirt": "Entertainment", "reise": "Travel expenses (owner)", "afa": "Depreciation", "gwgafa": "Immediate write-off of low-value assets", "sonstAufw": "Other operating expenses", "porto": "Postage", "tel": "Phone and internet", "buero": "Office supplies", "beratung": "Legal and consulting fees", "buchf": "Bookkeeping costs", "geld": "Bank charges", "zinsaufw": "Interest expense"};
+Object.assign(T,{
+ integBad:['تحذير: تم اكتشاف تعديل على البيانات من خارج البرنامج. سجل التغييرات لم يعد مطابقاً للقيود.','Warnung: Daten wurden außerhalb des Programms verändert. Das Änderungsprotokoll passt nicht mehr zu den Buchungen.'],
+ integOk:['السجل سليم ✓','Protokoll intakt ✓'],
+ errReal:['لا يمكن حذف أو استبدال دفاتر فيها قيود حقيقية (حسب GoBD). صحّح الخطأ بقيد عكسي.','Bücher mit echten Buchungen können nicht gelöscht oder ersetzt werden (GoBD). Fehler bitte per Storno korrigieren.'],
+ importTamper:['ملف النسخة الاحتياطية معدَّل أو تالف، لذلك لا يمكن استعادته.','Sicherungsdatei wurde verändert oder ist beschädigt – Wiederherstellung abgelehnt.'],
+ autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
+});
+Object.assign(TR.en,{integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
 const ACC_TR = {
@@ -830,6 +838,7 @@ if(!['ar','de','en','es','tr','fa','ps','hi','vi'].includes(LANG)) LANG='ar';
 let C = makeCore(S);
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C = makeCore(S); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+setTimeout(()=>{ try{ initIntegrity(); render(); }catch(e){} },0);
 /* كود البائع (أخصائي/مندوب): يُحفظ من الرابط ?ref=CODE ويُضاف تلقائياً لصفحة الدفع */
 (function(){
   var ref='';
@@ -874,7 +883,48 @@ function trialBanner(){ if(licensed()) return '';
   const btns=`<div class="btns" style="margin-top:10px"><a class="btn p" href="${esc(buyHref())}" target="_blank" rel="noopener">${t('buyNow')}</a><button class="btn" onclick="view='settings';render();setTimeout(()=>{const el=document.getElementById('licIn'); if(el){el.scrollIntoView({block:'center'}); el.focus();}},50)">${t('enterCode')}</button></div>`;
   return n>0 ? `<div class="note">${esc(t('licTrial').replace('{n}',n))}${btns}</div>` : `<div class="note" style="border-color:#c0392b;background:#fdecea">${esc(t('trialOver'))}${btns}</div>`; }
 const realCount = () => S.entries.filter(e=>!e.demo).length;
-function log(action, data){ S.audit.push({ts:new Date().toISOString(), action, data}); if(S.audit.length>3000) S.audit.shift(); }
+/* ===== GoBD: سجل تغييرات متسلسل بالبصمة (SHA-256) — لا يُحذف منه شيء ===== */
+function sha256(str){ const b=new TextEncoder().encode(str); const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l=b.length, n=((l+9+63)>>6)<<6, m=new Uint8Array(n); m.set(b); m[l]=0x80; const dv=new DataView(m.buffer); dv.setUint32(n-4,(l*8)>>>0); dv.setUint32(n-8,Math.floor(l/0x20000000));
+  const W=new Uint32Array(64); const R=(x,r)=>(x>>>r)|(x<<(32-r));
+  for(let o=0;o<n;o+=64){ for(let i=0;i<16;i++) W[i]=dv.getUint32(o+i*4); for(let i=16;i<64;i++){ const s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3), s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10); W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0; }
+    let [a,b2,c,d,e,f,g,h]=H; for(let i=0;i<64;i++){ const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+W[i])>>>0, t2=((R(a,2)^R(a,13)^R(a,22))+((a&b2)^(a&c)^(b2&c)))>>>0; h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b2; b2=a; a=(t1+t2)>>>0; }
+    H=[H[0]+a,H[1]+b2,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x>>>0); }
+  return H.map(x=>x.toString(16).padStart(8,'0')).join(''); }
+const auditHash = (prev,a) => sha256(prev+'|'+a.ts+'|'+a.action+'|'+JSON.stringify(a.data));
+function log(action, data){ const last=S.audit[S.audit.length-1]; const a={ts:new Date().toISOString(), action, data:JSON.parse(JSON.stringify(data||{}))}; a.h=auditHash(last&&last.h||'', a); S.audit.push(a); }
+const EF=['date','beleg','text','soll','haben','amount','tax','storno'];
+const efPick = e => { const o={}; EF.forEach(k=>{ o[k]=e[k]===undefined?null:e[k]; }); return JSON.stringify(o); };
+const snapEntries = st => st.entries.map(e=>({id:e.id, f:efPick(e)}));
+/* فحص سلامة الدفاتر: السلسلة سليمة + كل قيد مطابق لآخر تسجيل له في السجل */
+function verifyBooks(st){
+  const au=st.audit||[]; let prev='', seenHash=false, map=null;
+  for(const a of au){
+    if(!a.h){ if(seenHash) return {ok:false, why:'chain'}; continue; }
+    if(!seenHash && map===null) map=new Map();
+    seenHash=true; if(auditHash(prev,a)!==a.h) return {ok:false, why:'chain'}; prev=a.h;
+    const d=a.data||{};
+    if(a.action==='chain-start' || a.action==='restore' || a.action==='reset'){ map=new Map(); (d.snap||[]).forEach(x=>map.set(x.id,x.f)); }
+    else if(a.action==='create' && d.id) map.set(d.id, efPick(d));
+    else if(a.action==='update' && d.before && d.before.id) map.set(d.before.id, efPick(Object.assign({}, d.before, d.after)));
+    else if(a.action==='delete' && d.id) map.delete(d.id);
+  }
+  if(!seenHash) return {ok: !(st.settings&&st.settings.chainV) || !(st.entries||[]).length, why:'nochain'};
+  const es=st.entries||[]; if(es.length!==map.size) return {ok:false, why:'count'};
+  for(const e of es){ if(map.get(e.id)!==efPick(e)) return {ok:false, why:'entry'}; }
+  return {ok:true}; }
+let INTEG={ok:true};
+/* إقفال تلقائي: بعد يوم 10 من كل شهر يُقفل الشهر قبل الماضي (بعد انتهاء موعد إقرار UStVA) */
+function autoLock(){ const n=new Date(); const back = n.getDate()>10 ? 1 : 2; const x=new Date(Date.UTC(n.getFullYear(), n.getMonth()-back, 0)); const d=x.toISOString().slice(0,10);
+  if(!S.entries.some(e=>!e.demo)) return false;
+  if(!S.settings.lockedUntil || d>S.settings.lockedUntil){ S.settings.lockedUntil=d; log('auto-lock',{text:d}); return true; } return false; }
+function initIntegrity(){ let ch=false;
+  if(!S.audit.some(a=>a.h)){ if(S.entries.length || S.audit.length){ log('chain-start',{text:'GoBD v1.7', snap:snapEntries(S)}); ch=true; } }
+  if(!S.settings.chainV){ S.settings.chainV=1; ch=true; }
+  INTEG=verifyBooks(S);
+  if(INTEG.ok && autoLock()) ch=true;
+  if(ch) persist(); }
 
 /* ============================== helpers ============================== */
 const $ = s => document.querySelector(s);
@@ -928,10 +978,11 @@ function render(){
   const head = (title, extra='') => `<div class="top"><div><h1>${title}</h1><div class="sub">${esc(S.settings.firm||'—')} · ${t('year')} <span class="num">${Y}</span> · SKR ${S.settings.skr}${S.settings.klein?' · §19':''}</div></div><div class="btns">${extra}</div></div>`;
   const yearSel = `<select id="yearSel" style="width:auto">${yearsList().map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select>`;
   const m = $('#main');
-  if(view==='dash') m.innerHTML = head(t('dash'), yearSel) + vDash();
-  if(view==='journal') m.innerHTML = head(t('journal'), yearSel) + vJournal();
-  if(view==='invoices') m.innerHTML = head(t('invoices'), yearSel) + vInvoices();
-  if(view==='reports') m.innerHTML = head(t('reports'), yearSel) + vReports();
+  const integBar = INTEG.ok ? '' : `<div class="note" style="border-color:#c0392b;background:#fdecea">⚠️ ${t('integBad')}</div>`;
+  if(view==='dash') m.innerHTML = integBar + head(t('dash'), yearSel) + vDash();
+  if(view==='journal') m.innerHTML = integBar + head(t('journal'), yearSel) + vJournal();
+  if(view==='invoices') m.innerHTML = integBar + head(t('invoices'), yearSel) + vInvoices();
+  if(view==='reports') m.innerHTML = integBar + head(t('reports'), yearSel) + vReports();
   if(view==='accounts') m.innerHTML = head(t('accounts')) + vAccounts();
   if(view==='settings') m.innerHTML = head(t('settings')) + vSettings();
   if(view!=='settings') m.insertAdjacentHTML('afterbegin', trialBanner());
@@ -1017,7 +1068,7 @@ function journalTable(rows, actions){
   if(!rows.length) return `<div class="sub">${t('noData')}</div>`;
   return `<div class="tw"><table><thead><tr><th>${t('date')}</th><th>${t('beleg')}</th><th>${t('text')}</th><th>${t('soll')}</th><th>${t('haben')}</th><th class="r">${t('amount')}</th><th>${t('tax')}</th>${actions?'<th></th>':''}</tr></thead><tbody>
   ${rows.map(e=>`<tr><td class="num">${dDe(e.date)}</td><td class="mono">${esc(e.beleg)}</td><td>${esc(e.text)}${e.storno?` <span class="tag bad">${t('storno')}</span>`:''}</td><td>${accLabel(e.soll)}</td><td>${accLabel(e.haben)}</td><td class="r">${eur(e.amount)}</td><td>${e.tax?`<span class="tag">${e.tax}</span>`:''}</td>
-  ${actions?`<td style="white-space:nowrap">${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> <button class="btn s" data-st="${e.id}">${t('storno')}</button>`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> <button class="btn s d" data-dl="${e.id}">${t('del')}</button>`}</td>`:''}</tr>`).join('')}
+  ${actions?`<td style="white-space:nowrap">${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`}</td>`:''}</tr>`).join('')}
   </tbody></table></div>`;
 }
 function entryFromForm(){
@@ -1050,7 +1101,7 @@ bind.journal = () => {
     const e = entryFromForm(); const err = validate(e, !editId); if(err) return toast(err);
     if(editId){ const old=S.entries.find(x=>x.id===editId); if(isLocked(old.date)) return toast(t('errLocked')); log('update',{before:{...old},after:e}); Object.assign(old,e); editId=null; }
     else addEntry(e);
-    persist(); if(!cashCheck()) toast(t('cashNeg')); else toast(t('saved'));
+    if(INTEG.ok) autoLock(); persist(); if(!cashCheck()) toast(t('cashNeg')); else toast(t('saved'));
     render(); setTimeout(()=>{ const f=$('#fAmt'); f&&f.focus(); },50);
   };
   const c=$('#fCancel'); if(c) c.onclick=()=>{ editId=null; render(); };
@@ -1061,8 +1112,7 @@ bind.journal = () => {
 };
 function bindRowActions(){
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ editId=b.dataset.ed; view='journal'; render(); window.scrollTo(0,0); });
-  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{ const e=S.entries.find(x=>x.id===b.dataset.dl); if(!e||isLocked(e.date)) return;
-    confirmBox(`${t('del')}: ${esc(e.text)} (${fmt(e.amount)} €)?`, ()=>{ log('delete',{...e}); S.entries=S.entries.filter(x=>x.id!==e.id); persist(); toast(t('deleted')); render(); }); });
+  /* GoBD: لا حذف للقيود — التصحيح فقط بقيد عكسي (Storno) */
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const e=S.entries.find(x=>x.id===b.dataset.st); if(!e) return;
     confirmBox(`${t('storno')}: ${esc(e.text)} (${fmt(e.amount)} €)?`, ()=>{ stornoEntry(e); persist(); render(); }); });
 }
@@ -1148,7 +1198,7 @@ bind.invoices = () => {
         const e = addEntry({date:d.date, beleg:d.no, text:`${d.no} ${d.customer}`, soll:'ford', haben, amount:r2(netv+taxv), tax:S.settings.klein?'':(r===19?'U19':r===7?'U7':''), inv:d.id});
         d.entryIds.push(e.id);
       }
-      S.invoices.push(d); log('invoice',{no:d.no}); invDraft=null; persist(); toast(t('saved')); render(); showInvoice(d.id); };
+      S.invoices.push(d); log('invoice',{no:d.no, inv:d}); invDraft=null; persist(); toast(t('saved')); render(); showInvoice(d.id); };
   }
   document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>showInvoice(b.dataset.iv));
   document.querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>{ const inv=S.invoices.find(i=>i.id===b.dataset.ip); const tt=invTotals(inv);
@@ -1267,18 +1317,18 @@ function vSettings(){
   ${licensed()?`<p style="margin:0"><span class="tag ok">${t('licOk')}</span>${s.act&&s.act.key?` <span class="mono sub">${esc(s.act.key.slice(0,8))}…</span>`:''}</p>`:`${trialBanner()}<p class="sub">${t('codeInfo')}</p>
   <div class="row" style="grid-template-columns:1fr auto"><input id="licIn" class="mono" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off"><button class="btn p" id="licBtn">${t('activate')}</button></div>`}</div>
   <div class="card"><h2>${t('help')}</h2><ol style="margin:0;padding-inline-start:20px">${[1,2,3,4,5,6].map(n=>t('help'+n)).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v1.6</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
+  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v1.7</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
   <div class="card"><h2>${t('legal')}</h2><p class="sub" style="margin:0">${t('legalText')}</p></div>
-  <div class="card"><h2>${t('audit')}</h2><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
+  <div class="card"><h2>${t('audit')} ${INTEG.ok?`<span class="tag ok">${t('integOk')}</span>`:`<span class="tag bad">${t('integBad')}</span>`}</h2><p class="sub">${t('autoLockInfo')}</p><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
 }
 bind.settings = () => {
   $('#sSave').onclick=()=>{ document.querySelectorAll('[data-s]').forEach(el=>{ const k=el.dataset.s; S.settings[k] = k==='klein' ? el.value==='1' : el.value; }); log('settings',{}); persist(); toast(t('saved')); render(); };
   $('#lBtn').onclick=()=>{ const d=$('#lDate').value; if(!d) return; if(S.settings.lockedUntil && d<S.settings.lockedUntil) return toast(t('errUnlock'));
     confirmBox(`${t('lockBtn')}: ${dDe(d)}?<br><span class="sub">${t('lockInfo')}</span>`, ()=>{ S.settings.lockedUntil=d; log('lock',{text:d}); persist(); render(); }); };
   $('#bExp').onclick=doBackup;
-  $('#bImp').onchange=ev=>{ const file=ev.target.files[0]; if(!file) return; const rd=new FileReader(); rd.onload=()=>{ try{ const p=JSON.parse(rd.result); if(!p.entries||!p.settings) throw 0; const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart}; S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings,keep)}); persist(); toast(t('importOk')); render(); }catch(e){ toast(t('importBad')); } }; rd.readAsText(file); };
+  $('#bImp').onchange=ev=>{ const file=ev.target.files[0]; if(!file) return; const rd=new FileReader(); rd.onload=()=>{ try{ const p=JSON.parse(rd.result); if(!p.entries||!p.settings) throw 0; if(realCount()>0) return toast(t('errReal')); if(!verifyBooks(p).ok) return toast(t('importTamper')); const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart}; S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings,keep)}); if(!S.audit) S.audit=[]; if(!S.audit.some(a=>a.h)){ S.settings.chainV=0; } initIntegrity(); log('restore',{text:file.name, snap:snapEntries(S)}); persist(); INTEG=verifyBooks(S); toast(t('importOk')); render(); }catch(e){ toast(t('importBad')); } }; rd.readAsText(file); };
   $('#bDemo').onclick=()=>loadDemo();
-  $('#bReset').onclick=()=>confirmBox(t('resetQ'), ()=>{ const lic=S.settings.license, act=S.settings.act, ts=S.settings.trialStart, lang=S.settings.lang; S=blank(); S.settings.license=lic; S.settings.act=act; S.settings.trialStart=ts; S.settings.lang=lang; persist(); render(); });
+  $('#bReset').onclick=()=>{ if(realCount()>0) return toast(t('errReal')); confirmBox(t('resetQ'), ()=>{ const lic=S.settings.license, act=S.settings.act, ts=S.settings.trialStart, lang=S.settings.lang; S=blank(); S.settings.license=lic; S.settings.act=act; S.settings.trialStart=ts; S.settings.lang=lang; persist(); render(); }) };
   const lb=$('#licBtn'); if(lb) lb.onclick=async()=>{ lb.disabled=true; const err=await activateCode($('#licIn').value); lb.disabled=false; if(err) return toast(err); toast(t('actOk')); render(); };
 };
 
@@ -1407,6 +1457,7 @@ async function autoActivateFromCheckout(){
 }
 /* ============================== DEMO ============================== */
 function loadDemo(){
+  if(realCount()>0) return toast(t('errReal'));
   const Y=S.settings.year, d=(m,dd)=>`${Y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
   const lic=S.settings.license, act=S.settings.act, ts=S.settings.trialStart, lang=S.settings.lang;
   S=blank(); Object.assign(S.settings,{act, trialStart:ts, firm:'Muster Großhandel',owner:'Max Muster',address:'Musterstraße 1\n10115 Berlin',stnr:'37/123/45678',ustid:'DE123456789',iban:'DE00 1001 0010 0000 0000 00',bankName:'Musterbank',email:'info@muster.de',phone:'030 1234567',year:Y,license:lic,lang});
