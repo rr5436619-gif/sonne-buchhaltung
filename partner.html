@@ -90,7 +90,44 @@ function loginView(){
           :`<label>كودك</label><input id="c" autocomplete="off" style="direction:ltr"><label>الرمز السري</label><input id="p" type="password" autocomplete="new-password" style="direction:ltr">`}
    <div id="lm"></div>
    <button class="btn" style="width:100%;margin-top:12px" onclick="login(${admin})">دخول</button>
+   ${admin?'':`<button class="btn o" style="width:100%;margin-top:10px" onclick="location.hash='join';render()">✨ سجّل كأخصائي أعمال جديد</button>`}
    <p class="mute" style="text-align:center;margin-top:14px">${admin?'<a href="#" onclick="location.hash=\'\';render();return false">دخول الشركاء</a>':'<a href="#admin" onclick="setTimeout(render)">دخول الإدارة</a>'}</p>
+  </div>`;
+}
+const TERMS = `<b>شروط الشراكة — Sonne Buchhaltung</b><br>
+1) تربح 20% من صافي قيمة كل نسخة (بدون ضريبة) تُباع برابطك أو كودك، فقط بعد دفع الزبون فعلياً. إذا استرجع الزبون ماله تُلغى العمولة.<br>
+2) لا توجد أي رسوم للانضمام، ولا عمولة على تسجيل أشخاص آخرين — فقط على المبيعات الحقيقية.<br>
+3) يمكنك تعيين مندوبين تحتك، ونسبتهم تُخصم من نسبتك (20%). المندوب لا يعيّن أحداً.<br>
+4) أنت مستقل ولست موظفاً. أنت مسؤول عن تسجيلك التجاري (Gewerbe) وضرائبك، وتُرسل فاتورة أو إيصالاً بعمولتك عند الدفع.<br>
+5) يُمنع الإعلان الكاذب أو الوعود غير الصحيحة عن البرنامج، ويُمنع الإزعاج والرسائل العشوائية (Spam). عند المخالفة يُوقف حسابك.<br>
+6) نحفظ اسمك ورقمك ومبيعاتك فقط لحساب عمولتك ودفعها. يمكنك طلب حذف بياناتك في أي وقت.<br>
+7) يحق للإدارة تعديل الشروط أو إيقاف أي حساب، مع دفع العمولات المستحقة عن المبيعات الصحيحة.`;
+function joinView(){
+  return `<div class="card" style="max-width:460px;margin:30px auto">
+   <h2>سجّل كأخصائي أعمال</h2>
+   <p class="mute">اربح 20% من كل نسخة تبيعها من برنامج المحاسبة Sonne Buchhaltung.</p>
+   <label>اسمك الكامل</label><input id="jn" autocomplete="off">
+   <label>رقم واتساب</label><input id="jp" autocomplete="off" style="direction:ltr" placeholder="+49 176 …">
+   <details style="margin-top:12px"><summary>اقرأ شروط الشراكة</summary><div class="mute" style="margin-top:8px;line-height:1.8">${TERMS}</div></details>
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input id="ja" type="checkbox" style="width:auto"> قرأت شروط الشراكة وأوافق عليها</label>
+   <div id="jm"></div>
+   <button class="btn" style="width:100%;margin-top:12px" onclick="join()">سجّلني الآن</button>
+   <p class="mute" style="text-align:center;margin-top:14px"><a href="#" onclick="location.hash='';render();return false">عندي كود — دخول</a></p>
+  </div>`;
+}
+async function join(){
+  const body={name:$('#jn').value.trim(), phone:$('#jp').value.trim(), agree:$('#ja').checked};
+  let r; try{ r = await (await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json(); }
+  catch(e){ return flash('#jm',false,'لا يوجد اتصال بالخادم. تأكد من الإنترنت.'); }
+  if(!r.ok) return flash('#jm',false,esc(r.error));
+  const c=r.partner.code, pin=r.pin;
+  $('#app').innerHTML = `<div class="card" style="max-width:460px;margin:30px auto">
+   <h2>🎉 أهلاً بك ${esc(r.partner.name)}!</h2>
+   <p>تم تسجيلك أخصائي أعمال. <b>احفظ هذه البيانات الآن</b>، لن تظهر مرة أخرى:</p>
+   <p>كودك: <span class="code">${esc(c)}</span><br>رمزك السري: <span class="code">${esc(pin)}</span></p>
+   <label>رابط البيع الخاص بك</label><div class="link"><input readonly value="${esc(refLink(c))}"></div>
+   <a class="btn g" style="margin-top:12px;width:100%;text-align:center" target="_blank" href="${esc(wa(welcomeMsg(r.partner.name,c,pin), body.phone))}">احفظها في واتساب عندي</a>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="sess={code:'${esc(c)}',pin:'${esc(pin)}'};save();location.hash='';render()">ادخل إلى لوحتي</button>
   </div>`;
 }
 async function login(admin){
@@ -182,7 +219,7 @@ async function adminView(){
    <div class="card"><h2>الأخصائيون والمندوبون</h2><div id="am"></div><div class="scroll"><table>
     <tr><th>الاسم</th><th>الكود</th><th>النوع</th><th>النسبة</th><th>مبيعات</th><th>أرباح</th><th>مدفوع</th><th>الرصيد</th><th>دفع</th><th></th></tr>
     ${specs.map(s=>[s, ...P.filter(p=>p.parent===s.code)]).flat().map(p=>`<tr style="${p.role==='rep'?'background:#fafafa':''}">
-      <td>${p.role==='rep'?'↳ ':''}${esc(p.name)} ${p.active?'':'<span class="tag off">موقوف</span>'}<div class="mute num">${esc(p.phone)}</div></td>
+      <td>${p.role==='rep'?'↳ ':''}${esc(p.name)} ${p.active?'':'<span class="tag off">موقوف</span>'} ${p.self?'<span class="tag">تسجيل ذاتي</span>':''}<div class="mute num">${esc(p.phone)}</div></td>
       <td><span class="code">${esc(p.code)}</span></td><td>${p.role==='rep'?'مندوب لـ '+esc((byCode[p.parent]||{}).name||p.parent):'أخصائي'}</td>
       <td class="num">${p.rate}%</td><td class="num">${p.count}</td><td class="num">${eur(p.earned)}</td><td class="num">${eur(p.paid)}</td><td class="num"><b>${eur(p.balance)}</b></td>
       <td><div class="link"><input id="pay-${p.code}" placeholder="€" style="width:80px;direction:ltr"><button class="btn s" onclick="payout('${p.code}')">سجّل</button></div></td>
@@ -227,7 +264,7 @@ async function manual(){
 async function render(){
   $('#out').classList.toggle('hide', !sess);
   const app = $('#app');
-  if(!sess){ app.innerHTML = loginView(); return; }
+  if(!sess){ app.innerHTML = (location.hash==='#join') ? joinView() : loginView(); return; }
   app.innerHTML = '<p class="mute">جارٍ التحميل…</p>';
   app.innerHTML = sess.admin ? await adminView() : await partnerView();
 }
