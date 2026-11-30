@@ -811,9 +811,15 @@ Object.assign(T,{
  integOk:['السجل سليم ✓','Protokoll intakt ✓'],
  errReal:['لا يمكن حذف أو استبدال دفاتر فيها قيود حقيقية (حسب GoBD). صحّح الخطأ بقيد عكسي.','Bücher mit echten Buchungen können nicht gelöscht oder ersetzt werden (GoBD). Fehler bitte per Storno korrigieren.'],
  importTamper:['ملف النسخة الاحتياطية معدَّل أو تالف، لذلك لا يمكن استعادته.','Sicherungsdatei wurde verändert oder ist beschädigt – Wiederherstellung abgelehnt.'],
+ syncOk:['دفاترك محفوظة تلقائياً على السيرفر (الاتحاد الأوروبي).','Ihre Bücher werden automatisch auf dem Server gesichert (EU).'],
+ syncLast:['آخر حفظ:','Letzte Sicherung:'],
+ syncTrial:['في فترة التجربة تُحفظ البيانات في هذا المتصفح فقط. بعد شراء الترخيص تُحفظ تلقائياً على السيرفر.','In der Testphase liegen die Daten nur in diesem Browser. Nach dem Lizenzkauf werden sie automatisch auf dem Server gesichert.'],
+ syncErr:['لم يتم الحفظ على السيرفر بعد:','Server-Sicherung noch nicht erfolgt:'],
+ syncLoaded:['تم تحميل دفاترك من السيرفر ✓','Ihre Bücher wurden vom Server geladen ✓'],
+ syncConflict:['يوجد اختلاف بين نسخة هذا الجهاز ونسخة السيرفر. تواصل مع الدعم.','Die Daten auf diesem Gerät weichen vom Server ab. Bitte Support kontaktieren.'],
  autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
 });
-Object.assign(TR.en,{integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
+Object.assign(TR.en,{syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
 const ACC_TR = {
@@ -836,9 +842,9 @@ try{ const raw = localStorage.getItem(KEY); if(raw){ const p = JSON.parse(raw); 
 LANG = S.settings.lang || 'ar';
 if(!['ar','de','en','es','tr','fa','ps','hi','vi'].includes(LANG)) LANG='ar';
 let C = makeCore(S);
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C = makeCore(S); }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C = makeCore(S); schedulePush(); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-setTimeout(()=>{ try{ initIntegrity(); render(); }catch(e){} },0);
+setTimeout(async()=>{ try{ initIntegrity(); render(); await doPull(false); if(INTEG.ok && autoLock()){ persist(); render(); } }catch(e){} },0);
 /* كود البائع (أخصائي/مندوب): يُحفظ من الرابط ?ref=CODE ويُضاف تلقائياً لصفحة الدفع */
 (function(){
   var ref='';
@@ -848,7 +854,7 @@ setTimeout(()=>{ try{ initIntegrity(); render(); }catch(e){} },0);
   window.withRef = function(u){ if(!ref || !/buy\.polar\.sh/.test(u)) return u; return u + (u.indexOf('?')<0?'?':'&') + 'custom_field_data.seller=' + encodeURIComponent(ref); };
 })();
 /* ---- Lizenz & Testphase ---- */
-const SHOP = { polarOrg: '1f421f53-8933-4f0c-8958-b93486fba166', benefit: '9f87e205-b88a-4f99-9cfd-6ee502adf1d9', buyUrl: 'https://buy.polar.sh/polar_cl_HuHca84VCKWOuaP23vUcxU1o6bxjaQhA6vOP22p2mgO', wa: '4917631467103', trialDays: 7, scanUrl: 'https://sonne-scan.rabihalmehtar33.workers.dev' };
+const SHOP = { polarOrg: '1f421f53-8933-4f0c-8958-b93486fba166', benefit: '9f87e205-b88a-4f99-9cfd-6ee502adf1d9', buyUrl: 'https://buy.polar.sh/polar_cl_HuHca84VCKWOuaP23vUcxU1o6bxjaQhA6vOP22p2mgO', wa: '4917631467103', trialDays: 7, scanUrl: 'https://sonne-scan.rabihalmehtar33.workers.dev', syncUrl: 'https://sonne-sync.aluts2002.workers.dev' };
 const TRIAL_KEY = 'sonne-buchhaltung-trial';
 function trialStart(){ let a=''; try{ a=localStorage.getItem(TRIAL_KEY)||''; }catch(e){}
   const b=S.settings.trialStart||''; let d=[a,b].filter(Boolean).sort()[0];
@@ -923,8 +929,42 @@ function initIntegrity(){ let ch=false;
   if(!S.audit.some(a=>a.h)){ if(S.entries.length || S.audit.length){ log('chain-start',{text:'GoBD v1.7', snap:snapEntries(S)}); ch=true; } }
   if(!S.settings.chainV){ S.settings.chainV=1; ch=true; }
   INTEG=verifyBooks(S);
-  if(INTEG.ok && autoLock()) ch=true;
   if(ch) persist(); }
+/* ===== GoBD: حفظ تلقائي على السيرفر (Cloudflare D1، الاتحاد الأوروبي) — للمرخّصين فقط ===== */
+const SYNC_META='sonne-sync-meta';
+let syncMeta={}; try{ syncMeta=JSON.parse(localStorage.getItem(SYNC_META)||'{}')||{}; }catch(e){}
+function saveMeta(){ try{ localStorage.setItem(SYNC_META, JSON.stringify(syncMeta)); }catch(e){} }
+function syncAuth(){ const a=S.settings.act; if(a&&a.id) return {key:a.key, act:a.id}; if(licCheck(S.settings.license)) return {key:S.settings.license}; return null; }
+async function syncCall(path, body){ const r=await fetch(SHOP.syncUrl+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let d={}; try{ d=await r.json(); }catch(e){} return {status:r.status, d}; }
+const auditPrefix=(a,b)=>{ if(a.length>b.length) return false; const i=a.length-1; return i<0 || (!!a[i].h && b[i].h===a[i].h); };
+let pushT=null, pushing=false;
+function schedulePush(){ if(!SHOP.syncUrl||!syncAuth()) return; clearTimeout(pushT); pushT=setTimeout(doPush,3000); }
+async function doPush(){ const au=syncAuth(); if(pushing||!au||!INTEG.ok||!navigator.onLine||!realCount()||!S.audit.some(a=>a.h)) return;
+  pushing=true; try{ const r=await syncCall('/push',{auth:au,state:S});
+    if(r.status===200) syncMeta={at:new Date().toISOString(), n:r.d.n, h:r.d.h, err:''};
+    else if(r.status===409){ pushing=false; return doPull(true); }
+    else syncMeta.err=r.d.error||('http '+r.status);
+  }catch(e){ syncMeta.err='offline'; } pushing=false; saveMeta(); updateSyncNote(); }
+async function doPull(fromConflict){ const au=syncAuth(); if(!au||!SHOP.syncUrl||!navigator.onLine) return;
+  try{ const r=await syncCall('/pull',{auth:au});
+    if(r.status!==200){ syncMeta.err=r.d.error||('http '+r.status); }
+    else if(r.d.empty||!r.d.state){ if(!fromConflict) schedulePush(); }
+    else { const srv=r.d.state;
+      if(!verifyBooks(srv).ok) syncMeta.err='server-integrity';
+      else if(srv.audit.length===S.audit.length && auditPrefix(S.audit,srv.audit)) syncMeta={at:r.d.updated, n:r.d.n, h:r.d.h, err:''};
+      else if(realCount()===0 || auditPrefix(S.audit, srv.audit)){ adoptServer(srv, r.d); toast(t('syncLoaded')); }
+      else if(auditPrefix(srv.audit, S.audit)){ if(!fromConflict) schedulePush(); }
+      else { syncMeta.err='conflict'; toast(t('syncConflict')); } }
+  }catch(e){ syncMeta.err='offline'; } saveMeta(); updateSyncNote(); }
+function adoptServer(srv, info){ const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart, lang:S.settings.lang};
+  S=Object.assign(blank(), srv, {settings:Object.assign(blank().settings, srv.settings, keep)});
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C=makeCore(S); INTEG=verifyBooks(S);
+  syncMeta={at:info.updated, n:info.n, h:info.h, err:''}; render(); }
+function syncText(){ if(!SHOP.syncUrl) return t('storageNote'); if(!syncAuth()) return t('syncTrial');
+  if(syncMeta.err) return `⚠️ ${t('syncErr')} <span class="mono">${esc(syncMeta.err)}</span>${syncMeta.at?` · ${t('syncLast')} ${esc(new Date(syncMeta.at).toLocaleString('de-DE'))}`:''}`;
+  return syncMeta.at ? `☁️ ${t('syncOk')} ${t('syncLast')} <span class="num">${esc(new Date(syncMeta.at).toLocaleString('de-DE'))}</span>` : `☁️ ${t('syncOk')}`; }
+function updateSyncNote(){ const el=document.getElementById('syncNote'); if(el) el.innerHTML=syncText(); }
+window.addEventListener('online', ()=>schedulePush());
 
 /* ============================== helpers ============================== */
 const $ = s => document.querySelector(s);
@@ -1304,7 +1344,7 @@ bind.accounts = () => { $('#aSave').onclick=()=>{ const no=$('#aNo').value.trim(
 /* ============================== SETTINGS ============================== */
 function vSettings(){
   const s=S.settings; const f=(k,type='text')=>`<div><label>${t(k)}</label><input data-s="${k}" type="${type}" value="${esc(s[k])}"></div>`;
-  return `<div class="note">${t('storageNote')}</div>
+  return `<div class="note" id="syncNote">${syncText()}</div>
   <div class="card"><h2>${t('firm')}</h2><div class="grid g3">${f('firm')}${f('owner')}<div><label>${t('address')}</label><textarea data-s="address" rows="2">${esc(s.address)}</textarea></div>
   ${f('stnr')}${f('ustid')}${f('phone')}${f('email')}${f('bankName')}${f('iban')}${f('bic')}${f('prefix')}${f('terms','number')}
   <div><label>${t('skr')}</label><select data-s="skr"><option value="03" ${s.skr==='03'?'selected':''}>SKR 03</option><option value="04" ${s.skr==='04'?'selected':''}>SKR 04</option></select></div>
@@ -1317,7 +1357,7 @@ function vSettings(){
   ${licensed()?`<p style="margin:0"><span class="tag ok">${t('licOk')}</span>${s.act&&s.act.key?` <span class="mono sub">${esc(s.act.key.slice(0,8))}…</span>`:''}</p>`:`${trialBanner()}<p class="sub">${t('codeInfo')}</p>
   <div class="row" style="grid-template-columns:1fr auto"><input id="licIn" class="mono" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off"><button class="btn p" id="licBtn">${t('activate')}</button></div>`}</div>
   <div class="card"><h2>${t('help')}</h2><ol style="margin:0;padding-inline-start:20px">${[1,2,3,4,5,6].map(n=>t('help'+n)).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v1.7</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
+  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v1.8</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
   <div class="card"><h2>${t('legal')}</h2><p class="sub" style="margin:0">${t('legalText')}</p></div>
   <div class="card"><h2>${t('audit')} ${INTEG.ok?`<span class="tag ok">${t('integOk')}</span>`:`<span class="tag bad">${t('integBad')}</span>`}</h2><p class="sub">${t('autoLockInfo')}</p><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
 }
