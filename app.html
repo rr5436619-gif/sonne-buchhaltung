@@ -811,6 +811,15 @@ Object.assign(T,{
  integOk:['السجل سليم ✓','Protokoll intakt ✓'],
  errReal:['لا يمكن حذف أو استبدال دفاتر فيها قيود حقيقية (حسب GoBD). صحّح الخطأ بقيد عكسي.','Bücher mit echten Buchungen können nicht gelöscht oder ersetzt werden (GoBD). Fehler bitte per Storno korrigieren.'],
  importTamper:['ملف النسخة الاحتياطية معدَّل أو تالف، لذلك لا يمكن استعادته.','Sicherungsdatei wurde verändert oder ist beschädigt – Wiederherstellung abgelehnt.'],
+ eInvIn:['🧾 استيراد فاتورة إلكترونية (XRechnung / ZUGFeRD)','🧾 E-Rechnung einlesen (XRechnung / ZUGFeRD)'],
+ eInvView:['فاتورة إلكترونية','E-Rechnung'],
+ eInvFmt:['الصيغة','Format'],
+ eInvSeller:['المورّد','Lieferant'],
+ eInvCheck:['تمت تعبئة القيد من الفاتورة، والملف الأصلي مرفق. راجع الحساب ثم اضغط حفظ.','Buchung aus der E-Rechnung vorausgefüllt, Originaldatei angehängt. Konto prüfen und speichern.'],
+ eInvNoXml:['ملف PDF هذا لا يحتوي فاتورة إلكترونية (ZUGFeRD). أرفقه كمستند عادي.','Dieses PDF enthält keine E-Rechnung (ZUGFeRD). Bitte als normalen Beleg anhängen.'],
+ eInvBad:['لم أستطع قراءة الفاتورة الإلكترونية.','E-Rechnung konnte nicht gelesen werden.'],
+ custMail:['بريد العميل (للفاتورة الإلكترونية)','E-Mail Kunde (für E-Rechnung)'],
+ xrMissing:['لإنشاء XRechnung ينقص:','Für XRechnung fehlt:'],
  docAttach:['📎 إرفاق مستند (صورة أو PDF)','📎 Beleg anhängen (Bild oder PDF)'],
  docTitle:['المستند','Beleg'],
  docMissing:['المستند غير موجود على هذا الجهاز، ولم يُعثر عليه على السيرفر.','Beleg ist auf diesem Gerät nicht vorhanden und wurde auf dem Server nicht gefunden.'],
@@ -827,7 +836,7 @@ Object.assign(T,{
  syncConflict:['يوجد اختلاف بين نسخة هذا الجهاز ونسخة السيرفر. تواصل مع الدعم.','Die Daten auf diesem Gerät weichen vom Server ab. Bitte Support kontaktieren.'],
  autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
 });
-Object.assign(TR.en,{docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
+Object.assign(TR.en,{eInvIn:'🧾 Import e-invoice (XRechnung / ZUGFeRD)',eInvView:'E-invoice',eInvFmt:'Format',eInvSeller:'Supplier',eInvCheck:'Entry pre-filled from the e-invoice, original file attached. Check the account and save.',eInvNoXml:'This PDF contains no e-invoice (ZUGFeRD). Attach it as a normal receipt.',eInvBad:'Could not read the e-invoice.',custMail:'Customer e-mail (for e-invoice)',xrMissing:'Missing for XRechnung:',docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
 const ACC_TR = {
@@ -988,6 +997,7 @@ async function b64hash(b64){ const d=await crypto.subtle.digest('SHA-256', b64by
 async function storeDoc(data, mime, name){ if(data.length>1400000) throw 'size'; const h=await b64hash(data); name=String(name||'beleg').slice(0,80); await docPutLocal(h,{mime,data,name}); return {h,mime,name}; }
 async function fileToDoc(file){ const ty=file.type||'';
   if(ty.startsWith('image/')) return storeDoc(await shrinkImage(file), 'image/jpeg', file.name);
+  if(ty.includes('xml') || /\.xml$/i.test(file.name||'')){ const txt=await file.text(); return storeDoc(btoa(unescape(encodeURIComponent(txt))), 'application/xml', file.name); }
   if(ty==='application/pdf'){ const data=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.onerror=rej; fr.readAsDataURL(file); }); return storeDoc(data, ty, file.name); }
   throw 'type'; }
 function attachDoc(e, d){ e.doc=d; log('attach',{id:e.id, doc:d.h, mime:d.mime, name:d.name, text:e.text}); syncMeta.docs=syncMeta.docs||[]; if(!syncMeta.docs.includes(d.h)) syncMeta.docs.push(d.h); saveMeta(); setTimeout(uploadDocs, 4000); }
@@ -999,8 +1009,92 @@ async function openDoc(h){ let rec=await docGetLocal(h);
   if(!rec){ const au=syncAuth(); if(au && !needConsent() && SHOP.syncUrl){ try{ const r=await syncCall('/doc-get',{auth:au,hash:h}); if(r.status===200 && r.d.data && (await b64hash(r.d.data))===h){ rec={mime:r.d.mime,data:r.d.data,name:'beleg'}; await docPutLocal(h,rec); } }catch(e){} } }
   if(!rec) return toast(t('docMissing'));
   if((await b64hash(rec.data))!==h) return toast(t('integBad'));
-  const u=URL.createObjectURL(new Blob([b64bytes(rec.data)],{type:rec.mime})), fn='beleg-'+h.slice(0,8)+(rec.mime==='application/pdf'?'.pdf':'.jpg');
+  const u=URL.createObjectURL(new Blob([b64bytes(rec.data)],{type:rec.mime})), fn='beleg-'+h.slice(0,8)+(rec.mime==='application/pdf'?'.pdf':rec.mime==='application/xml'?'.xml':'.jpg');
+  if(rec.mime==='application/xml'){ let v=null; try{ v=parseEInvoice(decodeURIComponent(escape(atob(rec.data)))); }catch(x){}
+    return modal(`<h2>🧾 ${t('eInvView')}</h2>${v?eInvTable(v):`<p class="sub">XML</p>`}<p class="sub mono" style="word-break:break-all">SHA-256: ${h}</p><div class="btns" style="margin-top:12px"><a class="btn p" href="${u}" download="${fn}">⬇ ${esc(fn)}</a><button class="btn" onclick="closeModal()">${t('close')}</button></div>`); }
   modal(`<h2>📎 ${t('docTitle')}</h2>${rec.mime.startsWith('image/')?`<img src="${u}" style="max-width:100%;border-radius:8px">`:`<p class="sub">PDF</p>`}<p class="sub mono" style="word-break:break-all">SHA-256: ${h}</p><div class="btns" style="margin-top:12px"><a class="btn p" href="${u}" download="${fn}" target="_blank" rel="noopener">⬇ ${esc(fn)}</a><button class="btn" onclick="closeModal()">${t('close')}</button></div>`); }
+/* ===== الفاتورة الإلكترونية: XRechnung (UBL/CII) و ZUGFeRD — استقبال وإنشاء ===== */
+const xq=(n,ln)=>n?n.getElementsByTagNameNS('*',ln)[0]||null:null, xa=(n,ln)=>n?[...n.getElementsByTagNameNS('*',ln)]:[], xt=n=>n?n.textContent.trim():'';
+const xchild=(n,ln)=>n?[...n.children].find(c=>c.localName===ln)||null:null;
+const xpath=(n,...p)=>{ for(const k of p){ n=xchild(n,k); if(!n) return null; } return n; };
+function parseEInvoice(xml){ const doc=new DOMParser().parseFromString(xml,'application/xml'); if(doc.getElementsByTagName('parsererror').length) throw 'xml';
+  const r=doc.documentElement, num=v=>{ const x=parseFloat(String(v).replace(',','.')); return isNaN(x)?0:x; };
+  if(r.localName==='CrossIndustryInvoice'){
+    const ed=xq(r,'ExchangedDocument'), hs=xq(r,'ApplicableHeaderTradeSettlement'), ms=xq(hs,'SpecifiedTradeSettlementHeaderMonetarySummation'), ag=xq(r,'ApplicableHeaderTradeAgreement');
+    const d=xt(xq(xq(ed,'IssueDateTime'),'DateTimeString')); const date=/^\d{8}$/.test(d)?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8):'';
+    const vat=xa(hs,'ApplicableTradeTax').filter(x=>x.parentNode===hs).map(x=>({rate:num(xt(xchild(x,'RateApplicablePercent'))), base:num(xt(xchild(x,'BasisAmount'))), amount:num(xt(xchild(x,'CalculatedAmount')))}));
+    const lines=xa(r,'IncludedSupplyChainTradeLineItem').map(li=>({name:xt(xq(li,'Name')), qty:num(xt(xq(li,'BilledQuantity'))), net:num(xt(xq(li,'LineTotalAmount')))}));
+    return {fmt:'CII (ZUGFeRD/XRechnung)', no:xt(xchild(ed,'ID')), date, type:xt(xchild(ed,'TypeCode')), seller:xt(xchild(xq(ag,'SellerTradeParty'),'Name')), buyer:xt(xchild(xq(ag,'BuyerTradeParty'),'Name')),
+      net:num(xt(xq(ms,'TaxBasisTotalAmount'))), tax:num(xt(xq(ms,'TaxTotalAmount'))), gross:num(xt(xq(ms,'GrandTotalAmount'))), due:num(xt(xq(ms,'DuePayableAmount'))), cur:xt(xq(hs,'InvoiceCurrencyCode'))||'EUR', vat, lines}; }
+  if(r.localName==='Invoice'||r.localName==='CreditNote'){
+    const lm=xchild(r,'LegalMonetaryTotal'), sp=xpath(r,'AccountingSupplierParty','Party'), bp=xpath(r,'AccountingCustomerParty','Party');
+    const pname=p=>xt(xpath(p,'PartyLegalEntity','RegistrationName'))||xt(xpath(p,'PartyName','Name'));
+    const tt=xa(r,'TaxTotal').find(x=>x.parentNode===r);
+    const vat=xa(tt,'TaxSubtotal').map(x=>({rate:num(xt(xq(xchild(x,'TaxCategory'),'Percent'))), base:num(xt(xchild(x,'TaxableAmount'))), amount:num(xt(xchild(x,'TaxAmount')))}));
+    const lines=[...r.children].filter(c=>c.localName==='InvoiceLine'||c.localName==='CreditNoteLine').map(li=>({name:xt(xpath(li,'Item','Name')), qty:num(xt(xchild(li,'InvoicedQuantity')||xchild(li,'CreditedQuantity'))), net:num(xt(xchild(li,'LineExtensionAmount')))}));
+    return {fmt:'UBL (XRechnung)', no:xt(xchild(r,'ID')), date:xt(xchild(r,'IssueDate')), type:xt(xchild(r,'InvoiceTypeCode')||xchild(r,'CreditNoteTypeCode')), seller:pname(sp), buyer:pname(bp),
+      net:num(xt(xchild(lm,'TaxExclusiveAmount'))), tax:num(xt(xchild(tt,'TaxAmount'))), gross:num(xt(xchild(lm,'TaxInclusiveAmount'))), due:num(xt(xchild(lm,'PayableAmount'))), cur:xt(xchild(r,'DocumentCurrencyCode'))||'EUR', vat, lines, credit:r.localName==='CreditNote'}; }
+  throw 'fmt'; }
+function eInvTable(v){ const row=(k,x)=>`<tr><td class="sub">${k}</td><td>${x}</td></tr>`;
+  return `<div class="tw"><table><tbody>${row(t('eInvFmt'),esc(v.fmt))}${row(t('invNo'),`<span class="mono">${esc(v.no)}</span>`)}${row(t('date'),dDe(v.date))}${row(t('eInvSeller'),esc(v.seller))}${row(t('customer'),esc(v.buyer))}${row(t('net'),eur(v.net))}${v.vat.map(x=>row(t('taxV')+' '+x.rate+'%',eur(x.amount))).join('')}${row(t('gross'),eur(v.gross))}</tbody></table></div>
+  ${v.lines.length?`<div class="tw" style="margin-top:8px"><table><tbody>${v.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="num r">${fmt(l.qty)}</td><td class="r">${eur(l.net)}</td></tr>`).join('')}</tbody></table></div>`:''}`; }
+async function inflate(bytes){ for(const f of ['deflate','deflate-raw']){ try{ const ds=new DecompressionStream(f); const out=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer(); return new Uint8Array(out); }catch(e){} } return null; }
+async function xmlFromPdf(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=65536) s+=String.fromCharCode.apply(null,b.subarray(i,i+65536));
+  const re=/stream\r?\n/g; let m;
+  while((m=re.exec(s))){ const st=m.index+m[0].length, en=s.indexOf('endstream',st); if(en<0) break; const dict=s.slice(Math.max(0,m.index-600),m.index);
+    if(!/EmbeddedFile/.test(dict.slice(dict.lastIndexOf('obj')))) continue;
+    const od=dict.slice(dict.lastIndexOf('obj')), lm=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(od); let e2=en; while(e2>st && (b[e2-1]===10||b[e2-1]===13)) e2--;
+    let data=b.subarray(st, lm ? Math.min(st+(+lm[1]), en) : e2); if(/FlateDecode/.test(od)) data=await inflate(data); if(!data) continue;
+    const txt=new TextDecoder().decode(data); if(/CrossIndustryInvoice|urn:oasis:names:specification:ubl/.test(txt)) return txt.slice(txt.indexOf('<')); }
+  return null; }
+async function importEInvoice(file){ try{
+    let xml, pdfDoc=null;
+    if(/pdf/.test(file.type)||/\.pdf$/i.test(file.name||'')){ const buf=await file.arrayBuffer(); xml=await xmlFromPdf(buf); if(!xml) return toast(t('eInvNoXml'));
+      const bb=new Uint8Array(buf); let bin=''; for(let i=0;i<bb.length;i+=32768) bin+=String.fromCharCode.apply(null,bb.subarray(i,i+32768)); pdfDoc=await storeDoc(btoa(bin),'application/pdf',file.name); }
+    else xml=await file.text();
+    const v=parseEInvoice(xml);
+    formDoc = pdfDoc || await storeDoc(btoa(unescape(encodeURIComponent(xml))),'application/xml',file.name||'xrechnung.xml'); showFormDoc();
+    const top=v.vat.slice().sort((a,b)=>b.amount-a.amount)[0]; const rate=top?Math.round(top.rate):0; const klein=S.settings.klein;
+    if(v.date) $('#fDate').value=v.date; $('#fBeleg').value=String(v.no).slice(0,40); $('#fText').value=String(v.seller).slice(0,120);
+    if(v.gross>0) $('#fAmt').value=String(v.gross.toFixed(2)).replace('.',',');
+    $('#fTax').value = klein ? '' : (rate===19?'V19':rate===7?'V7':''); $('#fSoll').value = rate===7?'we7':rate===19?'we19':'we0'; $('#fHaben').value='bank';
+    $('#fAmt').dispatchEvent(new Event('input'));
+    modal(`<h2>🧾 ${t('eInvView')}</h2>${eInvTable(v)}<p class="sub">${t('eInvCheck')}</p>${v.vat.length>1?`<p class="sub" style="color:#c0392b">${esc(t('scanMulti').replace('{v}',v.vat.map(x=>x.rate+'%: '+fmt(x.amount)+' €').join(' · ')))}</p>`:''}<div class="btns" style="margin-top:12px"><button class="btn p" onclick="closeModal()">OK</button></div>`);
+  }catch(x){ toast(x==='size'?t('docBig'):t('eInvBad')); } }
+const xe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const amt=v=>(Math.round(v*100)/100).toFixed(2);
+function splitAddr(a){ const parts=String(a||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean); let street=parts[0]||'', zip='', city='';
+  for(const p of parts.slice(1)){ const m=/^(\d{4,5})\s+(.+)$/.exec(p); if(m){ zip=m[1]; city=m[2]; } }
+  if(!city && parts.length>1) city=parts[parts.length-1]; return {street, zip, city}; }
+function xrechnungXml(inv){ const s=S.settings, tt=invTotals(inv), kl=s.klein; const due=new Date(inv.date); due.setDate(due.getDate()+(+s.terms||14));
+  const sa=splitAddr(s.address), ba=splitAddr(inv.addr), cat=r=>kl?'E':(r>0?'S':'Z');
+  const addr=a=>`<cac:PostalAddress><cbc:StreetName>${xe(a.street)}</cbc:StreetName><cbc:CityName>${xe(a.city)}</cbc:CityName><cbc:PostalZone>${xe(a.zip)}</cbc:PostalZone><cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>`;
+  const sTax = s.ustid ? `<cac:PartyTaxScheme><cbc:CompanyID>${xe(s.ustid)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : '';
+  const sTax2 = s.stnr ? `<cac:PartyTaxScheme><cbc:CompanyID>${xe(s.stnr)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>FC</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : '';
+  const ex = kl ? '<cbc:TaxExemptionReason>Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG</cbc:TaxExemptionReason>' : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+<cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>
+<cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+<cbc:ID>${xe(inv.no)}</cbc:ID>
+<cbc:IssueDate>${inv.date}</cbc:IssueDate>
+<cbc:DueDate>${due.toISOString().slice(0,10)}</cbc:DueDate>
+<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+${kl?'<cbc:Note>Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG.</cbc:Note>\n':''}<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+<cbc:BuyerReference>${xe(inv.buyerRef||inv.no)}</cbc:BuyerReference>
+<cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="EM">${xe(s.email)}</cbc:EndpointID>${addr(sa)}${sTax}${sTax2}<cac:PartyLegalEntity><cbc:RegistrationName>${xe(s.firm)}</cbc:RegistrationName></cac:PartyLegalEntity><cac:Contact><cbc:Name>${xe(s.owner||s.firm)}</cbc:Name><cbc:Telephone>${xe(s.phone)}</cbc:Telephone><cbc:ElectronicMail>${xe(s.email)}</cbc:ElectronicMail></cac:Contact></cac:Party></cac:AccountingSupplierParty>
+<cac:AccountingCustomerParty><cac:Party><cbc:EndpointID schemeID="EM">${xe(inv.custMail)}</cbc:EndpointID>${addr(ba)}${inv.custUstid?`<cac:PartyTaxScheme><cbc:CompanyID>${xe(inv.custUstid)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>`:''}<cac:PartyLegalEntity><cbc:RegistrationName>${xe(inv.customer)}</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty>
+<cac:Delivery><cbc:ActualDeliveryDate>${inv.ldate||inv.date}</cbc:ActualDeliveryDate></cac:Delivery>
+<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>${xe(inv.no)}</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>${xe(String(s.iban||'').replace(/\s+/g,''))}</cbc:ID><cbc:Name>${xe(s.firm)}</cbc:Name>${s.bic?`<cac:FinancialInstitutionBranch><cbc:ID>${xe(s.bic)}</cbc:ID></cac:FinancialInstitutionBranch>`:''}</cac:PayeeFinancialAccount></cac:PaymentMeans>
+<cac:PaymentTerms><cbc:Note>Zahlbar bis ${dDe(due.toISOString().slice(0,10))} ohne Abzug.</cbc:Note></cac:PaymentTerms>
+<cac:TaxTotal><cbc:TaxAmount currencyID="EUR">${amt(tt.tax)}</cbc:TaxAmount>${tt.taxes.map(([r,n,tx])=>`<cac:TaxSubtotal><cbc:TaxableAmount currencyID="EUR">${amt(n)}</cbc:TaxableAmount><cbc:TaxAmount currencyID="EUR">${amt(tx)}</cbc:TaxAmount><cac:TaxCategory><cbc:ID>${cat(r)}</cbc:ID><cbc:Percent>${kl?0:r}</cbc:Percent>${ex}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>`).join('')}</cac:TaxTotal>
+<cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID="EUR">${amt(tt.net)}</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount currencyID="EUR">${amt(tt.net)}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID="EUR">${amt(tt.gross)}</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID="EUR">${amt(tt.gross)}</cbc:PayableAmount></cac:LegalMonetaryTotal>
+${inv.items.map((it,k)=>`<cac:InvoiceLine><cbc:ID>${k+1}</cbc:ID><cbc:InvoicedQuantity unitCode="C62">${it.q}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">${amt(r2(it.q*it.p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(it.d)}</cbc:Name><cac:ClassifiedTaxCategory><cbc:ID>${cat(it.r)}</cbc:ID><cbc:Percent>${kl?0:it.r}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:PriceAmount currencyID="EUR">${it.p}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`).join('\n')}
+</ubl:Invoice>`; }
+function exportXRechnung(id){ const inv=S.invoices.find(x=>x.id===id); if(!inv) return; const s=S.settings;
+  const miss=[]; if(!s.firm) miss.push(t('firm')); if(!s.address) miss.push(t('address')); if(!s.email) miss.push('E-Mail'); if(!s.ustid&&!s.stnr) miss.push(t('stnr')); if(!s.iban) miss.push('IBAN'); if(!inv.custMail) miss.push(t('custMail'));
+  if(miss.length) return toast(t('xrMissing')+' '+miss.join(', '));
+  deliver(`XRechnung_${inv.no}.xml`, xrechnungXml(inv), 'application/xml'); log('xrechnung',{no:inv.no}); persist(); }
 function showFormDoc(){ const el=document.getElementById('docName'); if(el) el.textContent = formDoc ? '📎 '+formDoc.name : ''; }
 document.addEventListener('change', ev=>{ if(ev.target && ev.target.id==='avvChk' && ev.target.checked){
   S.settings.avv={v:AVV_V, at:new Date().toISOString()}; log('avv-consent',{text:'AVV/Datenschutz '+AVV_V}); persist(); toast(t('avvOk')); render(); doPull(false); } });
@@ -1119,7 +1213,7 @@ function vJournal(){
   <div class="card">
     <h2>${e?t('edit'):t('newEntry')}</h2>
     ${e?'':`<div class="btns" style="margin-bottom:10px"><label class="btn p" id="scanLbl" style="margin:0">${t('scanBtn')}<input type="file" id="scanIn" accept="image/*" capture="environment" hidden></label></div>`}
-    <div class="btns" style="margin-bottom:10px;align-items:center"><label class="btn" style="margin:0">${t('docAttach')}<input type="file" id="docIn" accept="image/*,application/pdf" hidden></label><span id="docName" class="sub"></span></div>
+    <div class="btns" style="margin-bottom:10px;align-items:center"><label class="btn" style="margin:0">${t('docAttach')}<input type="file" id="docIn" accept="image/*,application/pdf,.xml,text/xml,application/xml" hidden></label><label class="btn" style="margin:0">${t('eInvIn')}<input type="file" id="einvIn" accept=".xml,.pdf,text/xml,application/xml,application/pdf" hidden></label><span id="docName" class="sub"></span></div>
     <div class="tpl"><span class="sub" style="align-self:center">${t('quick')}</span>${TPL.map((x,i)=>`<button data-tpl="${i}">${t(x[0])}</button>`).join('')}</div>
     <div class="row" style="grid-template-columns:130px 110px 1fr">
       <div><label>${t('date')}</label><input type="date" id="fDate" value="${e?e.date:today()}"></div>
@@ -1149,7 +1243,7 @@ function journalTable(rows, actions){
   if(!rows.length) return `<div class="sub">${t('noData')}</div>`;
   return `<div class="tw"><table><thead><tr><th>${t('date')}</th><th>${t('beleg')}</th><th>${t('text')}</th><th>${t('soll')}</th><th>${t('haben')}</th><th class="r">${t('amount')}</th><th>${t('tax')}</th>${actions?'<th></th>':''}</tr></thead><tbody>
   ${rows.map(e=>`<tr><td class="num">${dDe(e.date)}</td><td class="mono">${esc(e.beleg)}</td><td>${esc(e.text)}${e.storno?` <span class="tag bad">${t('storno')}</span>`:''}</td><td>${accLabel(e.soll)}</td><td>${accLabel(e.haben)}</td><td class="r">${eur(e.amount)}</td><td>${e.tax?`<span class="tag">${e.tax}</span>`:''}</td>
-  ${actions?`<td style="white-space:nowrap">${e.doc?`<button class="btn s" data-doc="${e.doc.h}" title="${esc(e.doc.name)}">📎</button> `:`<label class="btn s" style="margin:0" title="${t('docAttach')}">📎+<input type="file" data-atin="${e.id}" accept="image/*,application/pdf" hidden></label> `}${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`}</td>`:''}</tr>`).join('')}
+  ${actions?`<td style="white-space:nowrap">${e.doc?`<button class="btn s" data-doc="${e.doc.h}" title="${esc(e.doc.name)}">📎</button> `:`<label class="btn s" style="margin:0" title="${t('docAttach')}">📎+<input type="file" data-atin="${e.id}" accept="image/*,application/pdf,.xml,text/xml,application/xml" hidden></label> `}${isLocked(e.date)?`<span class="tag ok">🔒 ${t('locked')}</span> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`:`<button class="btn s" data-ed="${e.id}">${t('edit')}</button> ${e.storno?'':`<button class="btn s" data-st="${e.id}">${t('storno')}</button>`}`}</td>`:''}</tr>`).join('')}
   </tbody></table></div>`;
 }
 function entryFromForm(){
@@ -1169,6 +1263,7 @@ const bind = {};
 bind.dash = () => { const d=$('#demoLink'); if(d) d.onclick=(ev)=>{ev.preventDefault(); loadDemo();}; const b=$('#smBk'); if(b) b.onclick=doBackup; };
 bind.journal = () => {
   const di=$('#docIn'); if(di) di.onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return; try{ formDoc=await fileToDoc(f); showFormDoc(); }catch(x){ toast(x==='size'?t('docBig'):t('docType')); } };
+  const ei=$('#einvIn'); if(ei) ei.onchange=ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(f) importEInvoice(f); };
   showFormDoc();
   const sc=$('#scanIn'); if(sc) sc.onchange=ev=>{ const f=ev.target.files[0]; if(f) scanInvoice(f); ev.target.value=''; };
   const ji=$('#jImp'); if(ji) ji.onchange=ev=>{ const f=ev.target.files[0]; if(f) importBank(f); ev.target.value=''; };
@@ -1244,6 +1339,7 @@ function invForm(){
   <div class="row" style="grid-template-columns:1fr 1fr">
     <div><label>${t('customer')}</label><input id="iCust" value="${esc(d.customer)}"></div>
     <div><label>${t('custUstid')}</label><input id="iUst" value="${esc(d.custUstid)}"></div>
+    <div><label>${t('custMail')}</label><input id="iMail" type="email" value="${esc(d.custMail||'')}"></div>
   </div>
   <div class="row" style="grid-template-columns:2fr 1fr 1fr;margin-top:10px">
     <div><label>${t('custAddr')}</label><input id="iAddr" value="${esc(d.addr)}" placeholder="Straße Nr., PLZ Ort"></div>
@@ -1268,7 +1364,7 @@ bind.invoices = () => {
   const ic=$('#invCsv'); if(ic) ic.onclick=exportInvCsv;
   const n=$('#newInv'); if(n) n.onclick=()=>{ const dd=new Date(); invDraft={id:uid(),no:nextInvNo(),date:today(),ldate:today(),customer:'',addr:'',custUstid:'',items:[{d:'',q:1,p:0,r:S.settings.klein?0:19}]}; render(); };
   if(invDraft){
-    const sync=()=>{ invDraft.customer=$('#iCust').value; invDraft.addr=$('#iAddr').value; invDraft.custUstid=$('#iUst').value; invDraft.date=$('#iDate').value; invDraft.ldate=$('#iLDate').value;
+    const sync=()=>{ invDraft.customer=$('#iCust').value; invDraft.addr=$('#iAddr').value; invDraft.custUstid=$('#iUst').value; invDraft.custMail=$('#iMail').value.trim(); invDraft.date=$('#iDate').value; invDraft.ldate=$('#iLDate').value;
       document.querySelectorAll('#iItems [data-f]').forEach(el=>{ const it=invDraft.items[+el.dataset.k], f=el.dataset.f; it[f] = f==='d'?el.value:(f==='r'?+el.value:(isNaN(parseNum(el.value))?0:parseNum(el.value))); }); };
     document.querySelectorAll('#iItems [data-f]').forEach(el=>{ el.addEventListener('input',()=>{ sync(); $('#iTot').innerHTML=invTotLine(invTotals(invDraft)); }); el.addEventListener('change',()=>{ sync(); $('#iTot').innerHTML=invTotLine(invTotals(invDraft)); }); });
     ['#iCust','#iAddr','#iUst','#iDate','#iLDate'].forEach(s=>$(s).addEventListener('input',sync));
@@ -1299,7 +1395,7 @@ bind.invoices = () => {
 function showInvoice(id){
   const i=S.invoices.find(x=>x.id===id); const s=S.settings; const tt=invTotals(i);
   const due = new Date(i.date); due.setDate(due.getDate()+(+s.terms||14));
-  modal(`<div class="btns" style="justify-content:flex-end;margin-bottom:10px"><button class="btn p" onclick="doPrint()">${t('print')}</button><button class="btn" onclick="closeModal()">${t('close')}</button></div>
+  modal(`<div class="btns" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" onclick="exportXRechnung('${i.id}')">🧾 XRechnung (XML)</button><button class="btn p" onclick="doPrint()">${t('print')}</button><button class="btn" onclick="closeModal()">${t('close')}</button></div>
   ${inFrame?`<div class="note" style="font-size:12px">${t('printNote')}</div>`:''}
   <div id="printArea"><div class="inv">
     <div class="hd"><div><div class="snd">${esc(s.firm)} · ${esc(s.address.replace(/\n/g,' · '))}</div><div><b>${esc(i.customer)}</b><br>${esc(i.addr).replace(/,\s*/g,'<br>')}${i.custUstid?`<br>USt-IdNr.: ${esc(i.custUstid)}`:''}</div></div>
@@ -1404,7 +1500,7 @@ function vSettings(){
   ${licensed()?`<p style="margin:0"><span class="tag ok">${t('licOk')}</span>${s.act&&s.act.key?` <span class="mono sub">${esc(s.act.key.slice(0,8))}…</span>`:''}</p>`:`${trialBanner()}<p class="sub">${t('codeInfo')}</p>
   <div class="row" style="grid-template-columns:1fr auto"><input id="licIn" class="mono" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off"><button class="btn p" id="licBtn">${t('activate')}</button></div>`}</div>
   <div class="card"><h2>${t('help')}</h2><ol style="margin:0;padding-inline-start:20px">${[1,2,3,4,5,6].map(n=>t('help'+n)).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v2.0</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
+  <div class="card"><h2>${t('about')}</h2><p style="margin:0"><b>Sonne Buchhaltung</b> <span class="mono">v2.1</span><br>${t('devBy')}: <b>Rabie Al Mehtar</b> · Sonne Markt · <a href="https://sonnemarket.shop">sonnemarket.shop</a><br><span class="sub">© 2026 Rabie Al Mehtar. ${t('rights')}</span></p></div>
   <div class="card"><h2>${t('legal')}</h2><p class="sub" style="margin:0">${t('legalText')}</p></div>
   <div class="card"><h2>${t('audit')} ${INTEG.ok?`<span class="tag ok">${t('integOk')}</span>`:`<span class="tag bad">${t('integBad')}</span>`}</h2><p class="sub">${t('autoLockInfo')}</p><div class="tw" style="max-height:260px"><table><tbody>${S.audit.slice(-60).reverse().map(a=>`<tr><td class="num">${a.ts.slice(0,16).replace('T',' ')}</td><td><span class="tag">${a.action}</span></td><td class="sub">${esc(a.data.text||a.data.no||(a.data.after&&a.data.after.text)||'')}</td></tr>`).join('')||`<tr><td class="sub">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
 }
