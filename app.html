@@ -830,6 +830,14 @@ if(!['ar','de','en','es','tr','fa','ps','hi','vi'].includes(LANG)) LANG='ar';
 let C = makeCore(S);
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} C = makeCore(S); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+/* كود البائع (أخصائي/مندوب): يُحفظ من الرابط ?ref=CODE ويُضاف تلقائياً لصفحة الدفع */
+(function(){
+  var ref='';
+  try{ var q=new URLSearchParams(location.search).get('ref'); if(q){ ref=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20); localStorage.setItem('sonne-ref', JSON.stringify({c:ref,t:Date.now()})); } }catch(e){}
+  try{ if(!ref){ var o=JSON.parse(localStorage.getItem('sonne-ref')||'null'); if(o && Date.now()-o.t < 90*86400000) ref=o.c; } }catch(e){}
+  window.SONNE_REF = ref;
+  window.withRef = function(u){ if(!ref || !/buy\.polar\.sh/.test(u)) return u; return u + (u.indexOf('?')<0?'?':'&') + 'custom_field_data.seller=' + encodeURIComponent(ref); };
+})();
 /* ---- Lizenz & Testphase ---- */
 const SHOP = { polarOrg: '1f421f53-8933-4f0c-8958-b93486fba166', benefit: '9f87e205-b88a-4f99-9cfd-6ee502adf1d9', buyUrl: 'https://buy.polar.sh/polar_cl_HuHca84VCKWOuaP23vUcxU1o6bxjaQhA6vOP22p2mgO', wa: '4917631467103', trialDays: 7, scanUrl: 'https://sonne-scan.rabihalmehtar33.workers.dev' };
 const TRIAL_KEY = 'sonne-buchhaltung-trial';
@@ -841,7 +849,7 @@ function trialStart(){ let a=''; try{ a=localStorage.getItem(TRIAL_KEY)||''; }ca
 function trialLeft(){ const ms=Date.now()-new Date(trialStart()).getTime(); return Math.max(0, SHOP.trialDays - Math.floor(ms/86400000)); }
 const licensed = () => !!(S.settings.act && S.settings.act.id) || licCheck(S.settings.license);
 const canWrite = () => licensed() || trialLeft() > 0;
-const buyHref = () => SHOP.buyUrl || ('https://wa.me/'+SHOP.wa+'?text='+encodeURIComponent('Sonne Buchhaltung – Lizenz kaufen / شراء الترخيص'));
+const buyHref = () => (SHOP.buyUrl && withRef(SHOP.buyUrl)) || ('https://wa.me/'+SHOP.wa+'?text='+encodeURIComponent('Sonne Buchhaltung – Lizenz kaufen / شراء الترخيص'));
 async function polarCall(path, body){
   const r = await fetch('https://api.polar.sh/v1/customer-portal/license-keys/'+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   let j=null; try{ j=await r.json(); }catch(e){} return {status:r.status, ok:r.ok, data:j}; }

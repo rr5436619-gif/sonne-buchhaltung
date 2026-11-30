@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sonne Buchhaltung — لوحة أخصائيي الأعمال</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--line:#e4e7ec;--pri:#e08a00;--pri2:#fff4e0;--ok:#127a3e;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:#1b2430;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+header b{font-size:17px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--pri2);border-radius:10px;padding:12px}
+.stat small{color:var(--mute);display:block}
+.stat b{font-size:20px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:130px}
+.btn{text-decoration:none;display:inline-block;background:var(--pri);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.s{padding:5px 9px;font-size:13px}
+.btn.g{background:#25d366}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.code{font-family:ui-monospace,Consolas,monospace;background:#f2f4f7;padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.msg{padding:10px;border-radius:8px;margin:10px 0}
+.msg.ok{background:#e7f6ec;color:var(--ok)}
+.msg.bad{background:#fdecea;color:var(--bad)}
+.mute{color:var(--mute);font-size:13px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:#f2f4f7}
+.tag.off{background:#fdecea;color:var(--bad)}
+.link{display:flex;gap:6px}
+.link input{direction:ltr}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>☀️ Sonne Buchhaltung — لوحة الشركاء</b><button class="btn o s hide" id="out" onclick="logout()">خروج</button></header>
+<main id="app"></main>
+
+<script>
+// ضع هنا عنوان الـ Worker بعد نشره على Cloudflare
+const API = 'https://sonne-partners.rabihalmehtar33.workers.dev';
+const SITE = new URL('./', location.href).href;   // صفحة البرنامج
+const RATE = 20;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = c => (Number(c||0)/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const day = d => d ? new Date(d).toLocaleDateString('de-DE') : '';
+const refLink = code => SITE + '?ref=' + encodeURIComponent(code);
+const statusTxt = s => ({paid:'مدفوع', refunded:'مُسترجع (أُلغيت العمولة)', 'partial-refund':'استرجاع جزئي'}[s] || s);
+
+let sess = null;
+try{ sess = JSON.parse(sessionStorage.getItem('sp-sess')||'null'); }catch(e){}
+function save(){ try{ sess ? sessionStorage.setItem('sp-sess', JSON.stringify(sess)) : sessionStorage.removeItem('sp-sess'); }catch(e){} }
+function logout(){ sess=null; save(); render(); }
+
+async function call(path, body={}, admin){
+  const h = {'Content-Type':'application/json'};
+  if(admin) h['X-Admin-Key'] = sess.key;
+  else Object.assign(body, {code: sess.code, pin: sess.pin});
+  let r; try{ r = await fetch(API+path, {method:'POST', headers:h, body:JSON.stringify(body)}); }
+  catch(e){ return {ok:false, error:'لا يوجد اتصال بالخادم. تأكد من الإنترنت.'}; }
+  return r.json().catch(()=>({ok:false,error:'خطأ في الخادم'}));
+}
+function flash(id, ok, text){ const el=$(id); if(el){ el.className='msg '+(ok?'ok':'bad'); el.innerHTML=text; } }
+function copy(v){ navigator.clipboard && navigator.clipboard.writeText(v); }
+function wa(text, phone){ const p=String(phone||'').replace(/[^0-9]/g,'').replace(/^00/,'').replace(/^0/,'49'); return 'https://wa.me/'+(p||'')+'?text='+encodeURIComponent(text); }
+function welcomeMsg(name, code, pin){
+  return `مرحباً ${name} 👋\nتم تسجيلك بائعاً لبرنامج المحاسبة Sonne Buchhaltung.\n\nكودك: ${code}\nرمزك السري: ${pin}\n\nلوحتك (رصيدك ومبيعاتك): ${new URL('partner.html', SITE).href}\nرابط البيع الخاص بك: ${refLink(code)}\n\nكل من يشتري من رابطك أو يكتب كودك عند الدفع تُسجَّل عمولته لك تلقائياً.`;
+}
+
+/* ---------------- تسجيل الدخول ---------------- */
+function loginView(){
+  const admin = location.hash === '#admin';
+  return `<div class="card" style="max-width:420px;margin:30px auto">
+   <h2>${admin?'دخول الإدارة':'دخول أخصائي الأعمال / المندوب'}</h2>
+   ${admin?`<label>كلمة سر الإدارة</label><input id="k" type="password">`
+          :`<label>كودك</label><input id="c" autocomplete="username" style="direction:ltr"><label>الرمز السري</label><input id="p" type="password" autocomplete="current-password" style="direction:ltr">`}
+   <div id="lm"></div>
+   <button class="btn" style="width:100%;margin-top:12px" onclick="login(${admin})">دخول</button>
+   <p class="mute" style="text-align:center;margin-top:14px">${admin?'<a href="#" onclick="location.hash=\'\';render();return false">دخول الشركاء</a>':'<a href="#admin" onclick="setTimeout(render)">دخول الإدارة</a>'}</p>
+  </div>`;
+}
+async function login(admin){
+  if(admin){ sess={admin:true, key:$('#k').value.trim()}; const r=await call('/admin/all',{},true); if(!r.ok){ sess=null; return flash('#lm',false,esc(r.error)); } }
+  else { sess={code:$('#c').value.trim().toUpperCase(), pin:$('#p').value.trim()}; const r=await call('/me'); if(!r.ok){ sess=null; return flash('#lm',false,esc(r.error)); } }
+  save(); render();
+}
+
+/* ---------------- لوحة الشريك ---------------- */
+async function partnerView(){
+  const r = await call('/me');
+  if(!r.ok){ sess=null; save(); $('#out').classList.add('hide'); return loginView(); }
+  const me = r.me, spec = me.role==='specialist';
+  let h = `<div class="card"><h2>أهلاً ${esc(me.name)} <span class="tag">${spec?'أخصائي أعمال':'مندوب مبيعات'}</span></h2>
+   <div class="grid">
+    <div class="stat"><small>رصيدك المستحق</small><b class="num">${eur(me.balance)}</b></div>
+    <div class="stat"><small>مجموع أرباحك</small><b class="num">${eur(me.earned)}</b></div>
+    <div class="stat"><small>تم دفعه لك</small><b class="num">${eur(me.paid)}</b></div>
+    <div class="stat"><small>عدد المبيعات</small><b class="num">${me.count}</b></div>
+   </div>
+   <p class="mute">نسبتك: <b class="num">${me.rate}%</b> من صافي قيمة كل نسخة (بدون ضريبة).${spec?' وعند بيع أحد مندوبيك تأخذ الفرق بين 20% ونسبة المندوب.':''}</p>
+   <label>رابط البيع الخاص بك — أرسله للزبائن</label>
+   <div class="link"><input readonly value="${esc(refLink(me.code))}"><button class="btn s" onclick="copy('${esc(refLink(me.code))}');this.textContent='تم النسخ ✓'">نسخ</button>
+   <a class="btn s g" target="_blank" href="${esc(wa('برنامج محاسبة ألماني بالعربية لمحلك 👇\nجرّبه مجاناً 7 أيام: '+refLink(me.code)))}">واتساب</a></div>
+   <p class="mute">كودك للبيع: <span class="code">${esc(me.code)}</span> — إذا اشترى الزبون بدون رابطك، يكتب هذا الكود في خانة «كود البائع» عند الدفع.</p></div>`;
+
+  if(spec){
+    h += `<div class="card"><h2>مندوبيني</h2>
+     <div class="row">
+      <div><label>اسم المندوب</label><input id="rn"></div>
+      <div><label>هاتف (واتساب)</label><input id="rp" style="direction:ltr"></div>
+      <div style="max-width:140px"><label>نسبته % (0–${RATE})</label><input id="rr" type="number" min="0" max="${RATE}" value="10"></div>
+      <div style="max-width:150px"><button class="btn" style="width:100%" onclick="addRep()">إضافة مندوب</button></div>
+     </div>
+     <p class="mute">نسبة المندوب تُخصم من نسبتك (20%). مثال: تعطيه 12% فيبقى لك 8% من كل نسخة يبيعها.</p>
+     <div id="rm"></div>
+     <div class="scroll"><table><tr><th>المندوب</th><th>الكود</th><th>نسبته</th><th>مبيعات</th><th>أرباحه</th><th>رصيده</th><th></th></tr>
+     ${r.reps.map(p=>`<tr><td>${esc(p.name)} ${p.active?'':'<span class="tag off">موقوف</span>'}<div class="mute num">${esc(p.phone)}</div></td><td><span class="code">${esc(p.code)}</span></td>
+       <td><input type="number" min="0" max="${RATE}" value="${p.rate}" style="width:70px" onchange="setRep('${p.code}',{rate:this.value})">%</td>
+       <td class="num">${p.count}</td><td class="num">${eur(p.earned)}</td><td class="num">${eur(p.balance)}</td>
+       <td><button class="btn o s" onclick="setRep('${p.code}',{rate:${p.rate},active:${!p.active}})">${p.active?'إيقاف':'تفعيل'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="mute">لا يوجد مندوبون بعد.</td></tr>'}
+     </table></div></div>`;
+  }
+
+  h += `<div class="card"><h2>مبيعاتي</h2><div class="scroll"><table><tr><th>التاريخ</th><th>البائع</th><th>صافي النسخة</th><th>نسبتي</th><th>عمولتي</th><th>الحالة</th></tr>
+   ${r.sales.map(s=>`<tr><td class="num">${day(s.date)}</td><td><span class="code">${esc(s.seller)}</span></td><td class="num">${eur(s.net)}</td><td class="num">${s.rate}%</td><td class="num"><b>${eur(s.status==='refunded'?0:s.mine)}</b></td><td>${statusTxt(s.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">لا توجد مبيعات بعد.</td></tr>'}
+   </table></div></div>
+   <div class="card"><h2>الدفعات المستلمة</h2><table><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr>
+   ${r.payouts.map(p=>`<tr><td class="num">${day(p.date)}</td><td class="num">${eur(p.amount)}</td><td>${esc(p.note)}</td></tr>`).join('') || '<tr><td colspan="3" class="mute">لا توجد دفعات بعد.</td></tr>'}</table></div>
+   <div class="card"><h2>تغيير الرمز السري</h2><div class="row"><div><input id="np" type="password" placeholder="الرمز الجديد (6 خانات على الأقل)" style="direction:ltr"></div><div style="max-width:150px"><button class="btn o" onclick="chPin()">حفظ</button></div></div><div id="pm"></div></div>`;
+  return h;
+}
+async function addRep(){
+  const name=$('#rn').value.trim(), phone=$('#rp').value.trim(), rate=$('#rr').value;
+  const r = await call('/me/rep',{name, phone, rate});
+  if(!r.ok) return flash('#rm',false,esc(r.error));
+  await render();
+  flash('#rm',true,`تمت إضافة المندوب ✓ الكود: <span class="code">${esc(r.rep.code)}</span> — الرمز السري: <span class="code">${esc(r.pin)}</span> (احفظه، لن يظهر مرة أخرى)<br><a class="btn s g" style="margin-top:6px;display:inline-block" target="_blank" href="${esc(wa(welcomeMsg(r.rep.name,r.rep.code,r.pin), phone))}">أرسل له الكود على واتساب</a>`);
+}
+async function setRep(code, o){
+  const r = await call('/me/rep',{rep:code, rate:o.rate, active:o.active});
+  if(!r.ok) alert(r.error); render();
+}
+async function chPin(){
+  const v=$('#np').value.trim(); const r=await call('/me/pin',{newPin:v});
+  if(!r.ok) return flash('#pm',false,esc(r.error)); sess.pin=v; save(); flash('#pm',true,'تم تغيير الرمز ✓');
+}
+
+/* ---------------- لوحة الإدارة ---------------- */
+async function adminView(){
+  const r = await call('/admin/all',{},true);
+  if(!r.ok){ sess=null; save(); $('#out').classList.add('hide'); return loginView(); }
+  const P = r.partners, byCode = Object.fromEntries(P.map(p=>[p.code,p]));
+  const live = r.sales.filter(s=>s.status!=='refunded');
+  const sumNet = live.reduce((a,s)=>a+s.net,0), sumCom = P.reduce((a,p)=>a+p.earned,0), sumBal = P.reduce((a,p)=>a+p.balance,0);
+  const specs = P.filter(p=>p.role==='specialist');
+  let h = `<div class="card"><h2>الإدارة — نظرة عامة</h2><div class="grid">
+    <div class="stat"><small>نسخ مباعة عبر الشركاء</small><b class="num">${live.length}</b></div>
+    <div class="stat"><small>صافي المبيعات</small><b class="num">${eur(sumNet)}</b></div>
+    <div class="stat"><small>مجموع العمولات</small><b class="num">${eur(sumCom)}</b></div>
+    <div class="stat"><small>مستحق للدفع الآن</small><b class="num">${eur(sumBal)}</b></div></div></div>
+
+   <div class="card"><h2>إضافة أخصائي أعمال (عمولته ${RATE}%)</h2><div class="row">
+    <div><label>الاسم</label><input id="sn"></div>
+    <div><label>هاتف (واتساب)</label><input id="sp" style="direction:ltr"></div>
+    <div><label>كود مرغوب (اختياري، أحرف إنجليزية)</label><input id="sw" style="direction:ltr" placeholder="مثال: AHMAD"></div>
+    <div style="max-width:150px"><button class="btn" style="width:100%" onclick="addSpec()">إضافة</button></div></div><div id="sm"></div></div>
+
+   <div class="card"><h2>الأخصائيون والمندوبون</h2><div id="am"></div><div class="scroll"><table>
+    <tr><th>الاسم</th><th>الكود</th><th>النوع</th><th>النسبة</th><th>مبيعات</th><th>أرباح</th><th>مدفوع</th><th>الرصيد</th><th>دفع</th><th></th></tr>
+    ${specs.map(s=>[s, ...P.filter(p=>p.parent===s.code)]).flat().map(p=>`<tr style="${p.role==='rep'?'background:#fafafa':''}">
+      <td>${p.role==='rep'?'↳ ':''}${esc(p.name)} ${p.active?'':'<span class="tag off">موقوف</span>'}<div class="mute num">${esc(p.phone)}</div></td>
+      <td><span class="code">${esc(p.code)}</span></td><td>${p.role==='rep'?'مندوب لـ '+esc((byCode[p.parent]||{}).name||p.parent):'أخصائي'}</td>
+      <td class="num">${p.rate}%</td><td class="num">${p.count}</td><td class="num">${eur(p.earned)}</td><td class="num">${eur(p.paid)}</td><td class="num"><b>${eur(p.balance)}</b></td>
+      <td><div class="link"><input id="pay-${p.code}" placeholder="€" style="width:80px;direction:ltr"><button class="btn s" onclick="payout('${p.code}')">سجّل</button></div></td>
+      <td>${p.role==='specialist'?`<button class="btn o s" onclick="specAct('${p.code}',{active:${!p.active}})">${p.active?'إيقاف':'تفعيل'}</button> <button class="btn o s" onclick="specAct('${p.code}',{resetPin:true})">رمز جديد</button>`:''}</td></tr>`).join('') || '<tr><td colspan="10" class="mute">لا يوجد أخصائيون بعد.</td></tr>'}
+   </table></div></div>
+
+   <div class="card"><h2>كل المبيعات عبر الشركاء</h2><div class="scroll"><table><tr><th>التاريخ</th><th>الطلب</th><th>الزبون</th><th>البائع</th><th>صافي</th><th>العمولات</th><th>الحالة</th></tr>
+    ${r.sales.map(s=>`<tr><td class="num">${day(s.date)}</td><td class="mute num">${esc(s.id.slice(-8))}</td><td>${esc(s.customer)}</td><td><span class="code">${esc(s.seller)}</span></td><td class="num">${eur(s.net)}</td>
+      <td>${s.splits.map(x=>`<span class="code">${esc(x.code)}</span> ${x.rate}% = <span class="num">${eur(x.amount)}</span>`).join('<br>')}</td><td>${statusTxt(s.status)}</td></tr>`).join('') || '<tr><td colspan="7" class="mute">لا توجد مبيعات بعد.</td></tr>'}
+   </table></div>
+   <details style="margin-top:10px"><summary class="mute">تسجيل بيع يدوي (إذا نسي الزبون كتابة الكود)</summary><div class="row">
+    <div><label>كود البائع</label><input id="mc" style="direction:ltr"></div><div><label>صافي المبلغ €</label><input id="mn" value="99" style="direction:ltr"></div>
+    <div><label>رقم الطلب في Polar</label><input id="mo" style="direction:ltr"></div><div><label>الزبون</label><input id="mu"></div>
+    <div style="max-width:120px"><button class="btn o" onclick="manual()">سجّل</button></div></div><div id="mm"></div></details></div>`;
+  return h;
+}
+async function addSpec(){
+  const name=$('#sn').value.trim(), phone=$('#sp').value.trim();
+  const r = await call('/admin/specialist',{name, phone, wish:$('#sw').value},true);
+  if(!r.ok) return flash('#sm',false,esc(r.error));
+  await render();
+  flash('#sm',true,`تمت الإضافة ✓ الكود: <span class="code">${esc(r.partner.code)}</span> — الرمز السري: <span class="code">${esc(r.pin)}</span> (احفظه)<br><a class="btn s g" style="margin-top:6px;display:inline-block" target="_blank" href="${esc(wa(welcomeMsg(r.partner.name,r.partner.code,r.pin), phone))}">أرسل له على واتساب</a>`);
+}
+async function specAct(code, o){
+  const r = await call('/admin/specialist',Object.assign({code},o),true);
+  if(!r.ok) return alert(r.error);
+  await render();
+  if(r.pin) flash('#am',true,`الرمز السري الجديد لـ <span class="code">${esc(code)}</span>: <span class="code">${esc(r.pin)}</span>`);
+}
+async function payout(code){
+  const v=$('#pay-'+code).value; if(!v) return;
+  const note = prompt('ملاحظة للدفعة (مثلاً: تحويل بنكي / نقداً):','تحويل بنكي');
+  if(note===null) return;
+  const r = await call('/admin/payout',{code, amount:v, note},true);
+  if(!r.ok) return alert(r.error); render();
+}
+async function manual(){
+  const r = await call('/admin/sale',{code:$('#mc').value, net:$('#mn').value, orderId:$('#mo').value, customer:$('#mu').value},true);
+  if(!r.ok) return flash('#mm',false,'لم يُسجَّل: '+esc(r.result||r.error)); render();
+}
+
+async function render(){
+  $('#out').classList.toggle('hide', !sess);
+  const app = $('#app');
+  if(!sess){ app.innerHTML = loginView(); return; }
+  app.innerHTML = '<p class="mute">جارٍ التحميل…</p>';
+  app.innerHTML = sess.admin ? await adminView() : await partnerView();
+}
+render();
+</script>
+</body>
+</html>
