@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Sonne Buchhaltung — لوحة أخصائيي الأعمال</title>
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="partner.webmanifest">
+<meta name="theme-color" content="#1b2430">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonne Partner">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--line:#e4e7ec;--pri:#e08a00;--pri2:#fff4e0;--ok:#127a3e;--bad:#b42318}
 *{box-sizing:border-box}
@@ -46,6 +51,10 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 </head>
 <body>
 <header><b>☀️ Sonne Buchhaltung — لوحة الشركاء</b><button class="btn o s hide" id="out" onclick="logout()">خروج</button></header>
+<div id="inst" class="hide" style="background:#fff4e0;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+ <span id="instTxt">📲 ثبّت لوحة الشركاء على هاتفك أو كمبيوترك لتفتحها بضغطة واحدة.</span>
+ <span><button class="btn s" id="instBtn">تثبيت</button> <button class="btn o s" onclick="hideInst()">لاحقاً</button></span>
+</div>
 <main id="app"></main>
 
 <script>
@@ -269,6 +278,20 @@ async function render(){
   app.innerHTML = sess.admin ? await adminView() : await partnerView();
 }
 render();
+
+/* تثبيت التطبيق على الهاتف أو الكمبيوتر */
+let deferredPrompt=null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function hideInst(){ $('#inst').classList.add('hide'); try{ localStorage.setItem('sp-inst-hide', Date.now()); }catch(e){} }
+function showInst(){ if(standalone) return; try{ const t=+localStorage.getItem('sp-inst-hide'); if(t && Date.now()-t<7*86400000) return; }catch(e){} $('#inst').classList.remove('hide'); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt=e; showInst(); });
+$('#instBtn').onclick = async () => {
+  if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; hideInst(); }
+  else alert('على آيفون: اضغط زر المشاركة ⬆️ في Safari ثم «إضافة إلى الشاشة الرئيسية».');
+};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone){ $('#instTxt').textContent='📲 لتثبيت اللوحة على آيفون: اضغط زر المشاركة ⬆️ في Safari ثم «إضافة إلى الشاشة الرئيسية».'; $('#instBtn').classList.add('hide'); showInst(); }
+addEventListener('appinstalled', hideInst);
+if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
 </html>
