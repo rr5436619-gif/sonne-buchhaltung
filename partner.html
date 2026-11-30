@@ -83,11 +83,11 @@ function welcomeMsg(name, code, pin){
 
 /* ---------------- تسجيل الدخول ---------------- */
 function loginView(){
-  const admin = location.hash === '#admin';
+  const admin = (location.hash||'').toLowerCase().startsWith('#admin');
   return `<div class="card" style="max-width:420px;margin:30px auto">
    <h2>${admin?'دخول الإدارة':'دخول أخصائي الأعمال / المندوب'}</h2>
-   ${admin?`<label>كلمة سر الإدارة</label><input id="k" type="password">`
-          :`<label>كودك</label><input id="c" autocomplete="username" style="direction:ltr"><label>الرمز السري</label><input id="p" type="password" autocomplete="current-password" style="direction:ltr">`}
+   ${admin?`<label>كلمة سر الإدارة</label><input id="k" type="password" autocomplete="new-password">`
+          :`<label>كودك</label><input id="c" autocomplete="off" style="direction:ltr"><label>الرمز السري</label><input id="p" type="password" autocomplete="new-password" style="direction:ltr">`}
    <div id="lm"></div>
    <button class="btn" style="width:100%;margin-top:12px" onclick="login(${admin})">دخول</button>
    <p class="mute" style="text-align:center;margin-top:14px">${admin?'<a href="#" onclick="location.hash=\'\';render();return false">دخول الشركاء</a>':'<a href="#admin" onclick="setTimeout(render)">دخول الإدارة</a>'}</p>
