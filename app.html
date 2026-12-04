@@ -18,7 +18,7 @@
 html,body{margin:0;height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Arabic","Noto Sans Devanagari","Nirmala UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
 .num,.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}main{min-width:0}.grid>*{min-width:0}.tw,.card{max-width:100%}
 aside{background:var(--navy);color:#dfe4f0;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px}
 .brand b{font-size:17px;color:#fff;display:block;line-height:1.2}
@@ -103,6 +103,14 @@ tr.sec td{background:#faf8f3;font-weight:600}
   aside .foot{display:none}
   .g4,.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}
   main{padding:16px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  main{min-width:0;max-width:100vw}
+  .grid>*,.row>*{min-width:0}
+  input,select,textarea{min-width:0;max-width:100%}
+  .btn{white-space:normal;max-width:100%}
+  .btns{flex-wrap:wrap}
+  .row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 @media print{
   body *{visibility:hidden}
