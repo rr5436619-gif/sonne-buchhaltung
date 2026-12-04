@@ -1,0 +1,77 @@
+# Baut die iOS-App (App Store) und lädt sie zu App Store Connect / TestFlight hoch.
+# Start: GitHub → Actions → "iOS App Store" → Run workflow
+# Benötigte Secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+name: iOS App Store
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (z. B. 1.0.0)'
+        required: true
+        default: '1.0.0'
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Xcode 26 wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
+          echo "Xcode: $X"; sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Web-Dateien + Capacitor
+        run: |
+          npm install --no-audit --no-fund
+          python3 build-www.py
+          npx cap add ios --packagemanager CocoaPods
+          npx cap sync ios
+      - name: Icon, Startbild, Info.plist
+        run: |
+          A=ios/App/App/Assets.xcassets
+          sips -z 1024 1024 ../icon-512.png --out $RUNNER_TEMP/i.png
+          sips -s format jpeg -s formatOptions 100 $RUNNER_TEMP/i.png --out $RUNNER_TEMP/i.jpg
+          sips -s format png $RUNNER_TEMP/i.jpg --out $RUNNER_TEMP/icon.png
+          sips -z 600 600 $RUNNER_TEMP/icon.png --out $RUNNER_TEMP/s.png
+          sips -p 2732 2732 --padColor 1F2A44 $RUNNER_TEMP/s.png --out $RUNNER_TEMP/splash.png
+          for f in $A/AppIcon.appiconset/*.png; do cp $RUNNER_TEMP/icon.png "$f"; done
+          for f in $A/Splash.imageset/*.png; do cp $RUNNER_TEMP/splash.png "$f"; done
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Die Kamera wird nur genutzt, um Belege zu fotografieren.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Fotos werden nur genutzt, um Belege hinzuzufügen.'" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Sonne Buchhaltung'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Sonne Buchhaltung'" $P
+      - name: API-Schlüssel
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/keys && printf '%s' "$ASC_KEY_P8" > ~/keys/AuthKey.p8
+          sed -i '' "s/__TEAM_ID__/${{ secrets.APPLE_TEAM_ID }}/" ExportOptions.plist
+      - name: Archivieren (signiert)
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/keys/AuthKey.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION=${{ inputs.version }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            archive
+      - name: Hochladen zu App Store Connect
+        run: |
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist ExportOptions.plist -exportPath $RUNNER_TEMP/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/keys/AuthKey.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - name: Aufräumen
+        if: always()
+        run: rm -rf ~/keys
