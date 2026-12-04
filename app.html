@@ -883,7 +883,7 @@ function trialStart(){ let a=''; try{ a=localStorage.getItem(TRIAL_KEY)||''; }ca
   if(S.settings.trialStart!==d){ S.settings.trialStart=d; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
   try{ localStorage.setItem(TRIAL_KEY,d); }catch(e){} return d; }
 function trialLeft(){ const ms=Date.now()-new Date(trialStart()).getTime(); return Math.max(0, SHOP.trialDays - Math.floor(ms/86400000)); }
-const licensed = () => !!(S.settings.act && S.settings.act.id) || licCheck(S.settings.license);
+const licensed = () => !!(S.settings.act && S.settings.act.id) || licCheck(S.settings.license) || window.SONNE_IAP===true;
 const canWrite = () => licensed() || trialLeft() > 0;
 const buyHref = () => (SHOP.buyUrl && withRef(SHOP.buyUrl)) || ('https://wa.me/'+SHOP.wa+'?text='+encodeURIComponent('Sonne Buchhaltung – Lizenz kaufen / شراء الترخيص'));
 async function polarCall(path, body){
