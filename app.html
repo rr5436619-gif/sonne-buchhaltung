@@ -1722,5 +1722,35 @@ function loadDemo(){
 applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(recheckLicense, 1500);
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<script>
+/* iPhone/iPad: Hinweis „Zum Home-Bildschirm“ (Safari hat keinen Install-Button) */
+(function(){try{
+ var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ if(!ios||standalone) return;
+ try{ if(localStorage.getItem('sonne-ios-hint')==='0') return; }catch(e){}
+ var T={
+  ar:['ثبّت التطبيق على iPhone','اضغط زر المشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية». هكذا تبقى بياناتك محفوظة ويعمل التطبيق بدون إنترنت.','فهمت'],
+  de:['App auf dem iPhone installieren','Tippen Sie unten auf Teilen ⬆️ und dann „Zum Home-Bildschirm“. So bleiben Ihre Daten gespeichert und die App läuft offline.','Verstanden'],
+  en:['Install the app on your iPhone','Tap Share ⬆️ at the bottom, then “Add to Home Screen”. Your data stays saved and the app works offline.','Got it'],
+  es:['Instala la app en tu iPhone','Pulsa Compartir ⬆️ abajo y luego «Añadir a pantalla de inicio». Así tus datos se conservan y la app funciona sin conexión.','Entendido'],
+  tr:['Uygulamayı iPhone’a yükleyin','Alttaki Paylaş ⬆️ düğmesine, sonra “Ana Ekrana Ekle”ye dokunun. Verileriniz korunur ve uygulama çevrimdışı çalışır.','Tamam'],
+  fa:['برنامه را روی iPhone نصب کنید','دکمه اشتراک‌گذاری ⬆️ پایین را بزنید، سپس «افزودن به صفحه اصلی». داده‌های شما حفظ می‌شود و برنامه آفلاین کار می‌کند.','متوجه شدم'],
+  ps:['اپ په iPhone کې نصب کړئ','لاندې د شریکولو ⬆️ تڼۍ ووهئ، بیا «Add to Home Screen». ستاسو معلومات خوندي پاتې کیږي او اپ بې انټرنیټه کار کوي.','پوه شوم'],
+  hi:['iPhone पर ऐप इंस्टॉल करें','नीचे शेयर ⬆️ दबाएँ, फिर “होम स्क्रीन में जोड़ें”। आपका डेटा सुरक्षित रहेगा और ऐप ऑफ़लाइन चलेगा।','ठीक है'],
+  vi:['Cài ứng dụng trên iPhone','Bấm Chia sẻ ⬆️ ở dưới, rồi “Thêm vào MH chính”. Dữ liệu được giữ lại và ứng dụng chạy ngoại tuyến.','Đã hiểu']
+ };
+ function show(){
+  var l=(document.documentElement.lang||'ar').slice(0,2), t=T[l]||T.ar, rtl=/^(ar|fa|ps)$/.test(l);
+  var d=document.createElement('div'); d.id='sonne-ios-hint'; d.dir=rtl?'rtl':'ltr';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;background:#1f2a44;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:15px/1.5 system-ui,-apple-system,sans-serif';
+  d.innerHTML='<b style="display:block;margin-bottom:4px"></b><span></span><button style="display:block;margin-top:10px;width:100%;padding:9px;border:0;border-radius:10px;background:#f5b301;color:#1f2a44;font-weight:700;font-size:15px"></button>';
+  d.querySelector('b').textContent='📲 '+t[0]; d.querySelector('span').textContent=t[1]; var b=d.querySelector('button'); b.textContent=t[2];
+  b.onclick=function(){ try{localStorage.setItem('sonne-ios-hint','0');}catch(e){} d.remove(); };
+  document.body.appendChild(d);
+ }
+ if(document.readyState==='complete') setTimeout(show,1500); else addEventListener('load',function(){setTimeout(show,1500);});
+}catch(e){}})();
+</script>
 </body>
 </html>
