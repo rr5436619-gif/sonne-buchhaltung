@@ -1,0 +1,7 @@
+{
+  "appId": "com.sonneapps.buchhaltung",
+  "appName": "Sonne Buchhaltung",
+  "webDir": "www",
+  "backgroundColor": "#1f2a44",
+  "ios": { "contentInset": "always", "backgroundColor": "#1f2a44" }
+}
