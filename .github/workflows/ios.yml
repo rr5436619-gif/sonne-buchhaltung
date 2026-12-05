@@ -46,6 +46,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Die Kamera wird nur genutzt, um Belege zu fotografieren.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Fotos werden nur genutzt, um Belege hinzuzufügen.'" $P
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleLocalizations" $P 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" $P
+          i=0; for l in ar de en es tr fa ps hi vi; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $l" $P; i=$((i+1)); done
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Sonne Buchhaltung'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Sonne Buchhaltung'" $P
       - name: API-Schlüssel
         env:
