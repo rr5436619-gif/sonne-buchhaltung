@@ -1731,15 +1731,15 @@ function parseRx(raw){ const a=decodeURIComponent(raw).split('~'); if(a[0]!=='1'
   if([v.n19,v.v19,v.n7,v.v7,v.n0,v.g].some(x=>isNaN(x))||!(v.g>0)||!v.no) return null; return v; }
 function showRx(){ if(!RX) return; const v=parseRx(RX); RX=null; if(!v) return toast(t('rxBad'));
   const dup=S.entries.some(e=>e.beleg===v.no&&String(e.text||'').includes(v.seller)&&!e.storno);
-  const rows=[[19,v.n19,v.v19],[7,v.n7,v.v7],[0,v.n0,0]].filter(r=>r[1]>0);
+  let rows=[[19,v.n19,v.v19],[7,v.n7,v.v7],[0,v.n0,0]].filter(r=>r[1]>0); if(!rows.length) rows=[[0,v.g,0]];
   modal(`<h2>${t('rxT')}</h2><p><b>${esc(v.seller)}</b>${v.vat?` · ${esc(v.vat)}`:''}<br>${t('invNo')}: <b class="mono">${esc(v.no)}</b> · ${dDe(v.date)}</p>
   <table><tbody>${rows.map(r=>`<tr><td>${t('rxGoods')} ${r[0]} %</td><td class="r">${eur(r[1])}${r[2]?` + ${eur(r[2])}`:''}</td></tr>`).join('')}<tr class="tot"><td>${t('rxTotal')}</td><td class="r">${eur(v.g)}</td></tr></tbody></table>
   ${dup?`<div class="note bad">${t('rxDup')}</div>`:`<p style="margin:14px 0 6px"><b>${t('rxQ')}</b></p><div class="btns" style="flex-direction:column;align-items:stretch"><button class="btn p" data-rxp="bank">${t('rxBank')}</button><button class="btn p" data-rxp="kasse">${t('rxCash')}</button><button class="btn" data-rxp="verb">${t('rxOpen')}</button></div>`}
   <p class="sub" style="margin-top:10px">${t('rxPaper')}</p><div class="btns"><button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
-  document.querySelectorAll('[data-rxp]').forEach(b=>b.onclick=()=>{ if(!canWrite()) return toast(t('errTrial')); const kl=S.settings.klein; let n=0;
+  document.querySelectorAll('[data-rxp]').forEach(b=>b.onclick=()=>{ if(!canWrite()) return toast(t('errTrial')); const kl=S.settings.klein; let n=0, err='';
     rows.forEach(([r,net,vat])=>{ const e={date:v.date, beleg:v.no, text:`${v.seller} ${v.no}`, soll:r===19?'we19':r===7?'we7':'we0', haben:b.dataset.rxp, amount:r2(net+vat), tax:kl||!r?'':(r===19?'V19':'V7')};
-      if(validate(e,true)) return; addEntry(e); n++; });
-    if(!n) return toast(t('errLocked')); if(INTEG.ok) autoLock(); persist(); closeModal(); view='journal'; render(); toast(t('rxDone')); });
+      const er=validate(e,true); if(er){ err=er; return; } addEntry(e); n++; });
+    if(!n) return toast(err||t('errBal')); if(INTEG.ok) autoLock(); persist(); closeModal(); view='journal'; render(); toast(t('rxDone')); });
 }
 /* ============================== DEMO ============================== */
 function loadDemo(){
