@@ -403,6 +403,10 @@ const T = {
  tseNote:["ملاحظة: إذا كنت تستخدم آلة كاشير إلكترونية فهي تحتاج قانونياً إلى وحدة أمان TSE، وهذا الدفتر لا يغني عنها.", "Hinweis: Elektronische Kassen benötigen eine TSE; dieses Kassenbuch ersetzt sie nicht."],
  errAccNo:["أدخل رقماً من 4 خانات واسماً", "4-stellige Nummer und Name angeben"],
  errAccDup:["الرقم مستخدم", "Nummer vergeben"],
+ rxT:['🧾 فاتورة شراء من المورّد — تسجيل بضغطة واحدة','🧾 Einkaufsrechnung vom Lieferanten – mit einem Klick buchen'],
+ rxQ:['كيف دفعت هذه الفاتورة؟','Wie wurde diese Rechnung bezahlt?'], rxBank:['🏦 تحويل بنكي','🏦 Überweisung'], rxCash:['💶 نقداً','💶 Bar'], rxOpen:['⏳ لم أدفع بعد','⏳ Noch offen'],
+ rxGoods:['بضاعة','Ware'], rxTotal:['المجموع','Gesamt'], rxPaper:['احتفظ بالفاتورة الورقية، فهي المستند الأصلي (Beleg).','Bewahren Sie die Papierrechnung als Originalbeleg auf.'],
+ rxDone:['تم تسجيل الفاتورة ✓','Rechnung gebucht ✓'], rxDup:['هذه الفاتورة مسجّلة عندك من قبل.','Diese Rechnung ist bereits gebucht.'], rxBad:['رمز الفاتورة غير صالح.','Ungültiger Rechnungscode.'],
  kleinNo:["لا — أحسب ضريبة المبيعات", "Nein"],
  promo:["إعلان Sonne Buchhaltung على فواتيري (رمز QR)","Werbung für Sonne Buchhaltung auf meinen Rechnungen (QR-Code)"], promoNo:["لا","Nein"], promoYes:["نعم — اطبعه تلقائياً على كل فاتورة","Ja – automatisch auf jede Rechnung drucken"],
  kleinYes:["نعم — §19 UStG", "Ja"],
@@ -499,7 +503,7 @@ bookS:'Debit',bookH:'Credit',invMissing:'In Germany an invoice must contain (§1
 errInv:'Enter customer name, item descriptions and valid amounts',printNote:'To print or save as PDF: open the app in its own window (or the downloaded file), then click Print.',
 ustKlein:'You are registered as a small business (§19): you usually do not need to file a VAT return.',ustCent:'(In ELSTER the tax bases are entered without cents.)',
 tseNote:'Note: an electronic cash register legally needs a TSE security module; this cash book does not replace it.',
-errAccNo:'Enter a 4-digit number and a name',errAccDup:'Number already in use',kleinNo:'No — I charge VAT',kleinYes:'Yes — §19 UStG',promo:'Sonne Buchhaltung ad on my invoices (QR code)',promoNo:'No',promoYes:'Yes – print it on every invoice automatically',
+errAccNo:'Enter a 4-digit number and a name',errAccDup:'Number already in use',rxT:'🧾 Supplier purchase invoice – post with one tap',rxQ:'How was this invoice paid?',rxBank:'🏦 Bank transfer',rxCash:'💶 Cash',rxOpen:'⏳ Not paid yet',rxGoods:'Goods',rxTotal:'Total',rxPaper:'Keep the paper invoice as the original receipt (Beleg).',rxDone:'Invoice posted ✓',rxDup:'This invoice is already posted.',rxBad:'Invalid invoice code.',kleinNo:'No — I charge VAT',kleinYes:'Yes — §19 UStG',promo:'Sonne Buchhaltung ad on my invoices (QR code)',promoNo:'No',promoYes:'Yes – print it on every invoice automatically',
 legalText:'This program is a bookkeeping aid, not officially certified software, and does not send data to ELSTER. The user is responsible for correct entries and GoBD compliance (8–10 year retention, locking, process documentation). Consulting a tax advisor is recommended.',
 errUnlock:'Locking cannot be undone',errKey:'Invalid key',demoLoaded:'Demo data loaded',
 trialOver:"Your 7-day free trial has ended. Your data is kept and you can still view and export it. To keep entering data, buy a license and enter your code.",buyNow:"Buy license now",enterCode:"Enter activation code",codeInfo:"After payment the software activates automatically. If not, find your code in the Polar e-mail under “View order”. The code activates one device, once.",activate:"Activate",actOk:"Activated successfully ✓ Thank you!",actUsed:"This code has already been used on another device.",actBad:"Invalid code. Please check it and try again.",actNet:"Activation needs an internet connection. Please try again.",actOff:"Automatic activation is not available yet. Please contact us on WhatsApp.",licRevoked:"This license has been deactivated. Please contact us on WhatsApp.",
@@ -852,6 +856,8 @@ Object.assign(T,{
  syncConflict:['يوجد اختلاف بين نسخة هذا الجهاز ونسخة السيرفر. تواصل مع الدعم.','Die Daten auf diesem Gerät weichen vom Server ab. Bitte Support kontaktieren.'],
  autoLockInfo:['كل شهر يُقفل تلقائياً بعد انتهاء موعد إقرار ضريبة القيمة المضافة (بعد يوم 10 من الشهر التالي للشهر الذي يليه). كل التغييرات محفوظة بسلسلة بصمات SHA-256 ولا يمكن حذفها.','Monate werden nach Ablauf der UStVA-Frist automatisch festgeschrieben. Alle Änderungen werden lückenlos mit SHA-256-Verkettung protokolliert und können nicht gelöscht werden.']
 });
+Object.assign(TR.tr||{},{rxT:'🧾 Tedarikçi alış faturası – tek dokunuşla kaydet',rxQ:'Bu fatura nasıl ödendi?',rxBank:'🏦 Banka havalesi',rxCash:'💶 Nakit',rxOpen:'⏳ Henüz ödenmedi',rxGoods:'Mal',rxTotal:'Toplam',rxPaper:'Kâğıt faturayı orijinal belge (Beleg) olarak saklayın.',rxDone:'Fatura kaydedildi ✓',rxDup:'Bu fatura zaten kayıtlı.',rxBad:'Geçersiz fatura kodu.'});
+Object.assign(TR.vi||{},{rxT:'🧾 Hóa đơn mua hàng từ nhà cung cấp – ghi sổ bằng một chạm',rxQ:'Hóa đơn này đã thanh toán thế nào?',rxBank:'🏦 Chuyển khoản',rxCash:'💶 Tiền mặt',rxOpen:'⏳ Chưa thanh toán',rxGoods:'Hàng hóa',rxTotal:'Tổng cộng',rxPaper:'Hãy giữ hóa đơn giấy làm chứng từ gốc (Beleg).',rxDone:'Đã ghi sổ hóa đơn ✓',rxDup:'Hóa đơn này đã được ghi sổ.',rxBad:'Mã hóa đơn không hợp lệ.'});
 Object.assign(TR.en,{z3Btn:'Tax audit export (GoBD Z3)',z3Wait:'Preparing export…',berater:'DATEV advisor number (optional)',mandant:'DATEV client number (optional)',eInvIn:'🧾 Import e-invoice (XRechnung / ZUGFeRD)',eInvView:'E-invoice',eInvFmt:'Format',eInvSeller:'Supplier',eInvCheck:'Entry pre-filled from the e-invoice, original file attached. Check the account and save.',eInvNoXml:'This PDF contains no e-invoice (ZUGFeRD). Attach it as a normal receipt.',eInvBad:'Could not read the e-invoice.',custMail:'Customer e-mail (for e-invoice)',xrMissing:'Missing for XRechnung:',docAttach:'📎 Attach receipt (image or PDF)',docTitle:'Receipt',docMissing:'This receipt is not on this device and was not found on the server.',docBig:'File too large (max. about 1 MB).',docType:'Only images or PDF.',avvAsk:'☁️ To turn on automatic server backup of your books, I agree to the',avvLink:'Data Processing Agreement (AVV) and Privacy Policy',avvOk:'Server backup turned on ✓',syncOk:'Your books are backed up to the server automatically (EU).',syncLast:'Last backup:',syncTrial:'During the trial, data is stored in this browser only. After buying a license it is backed up to the server automatically.',syncErr:'Not yet backed up to the server:',syncLoaded:'Your books were loaded from the server ✓',syncConflict:'The data on this device differs from the server. Please contact support.',integBad:'Warning: data was changed outside the program. The change log no longer matches the entries.',integOk:'Log intact ✓',errReal:'Books with real entries cannot be deleted or replaced (GoBD). Correct mistakes with a reversal entry.',importTamper:'The backup file was modified or is damaged – restore refused.',autoLockInfo:'Each month is locked automatically after the VAT return deadline. All changes are logged without gaps in a SHA-256 hash chain and cannot be deleted.'});
 const t = k => { if(LANG==='ar') return T[k]?T[k][0]:k; if(LANG==='de') return T[k]?T[k][1]:k; const d=TR[LANG]||{}; return d[k] ?? (TR.en[k] ?? (T[k]?T[k][1]:k)); };
 // account name in current language: Arabic, English; other languages show the official German SKR name
@@ -1200,6 +1206,7 @@ const ICONS = {
  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>'
 };
 const VIEWS = ['dash','journal','invoices','reports','accounts','settings'];
+let RX=null; try{ const h=location.hash||''; if(h.startsWith('#rx=')){ RX=h.slice(4); history.replaceState(null,'',location.pathname+location.search+'#journal'); } }catch(e){}
 let view = (location.hash||'').slice(1); if(!VIEWS.includes(view)) view='dash';
 let rTab = 'tSalden';
 function renderNav(){
@@ -1210,7 +1217,7 @@ function renderNav(){
   $('#licState').innerHTML = licensed() ? `<span class="tag ok">${t('licOk')}</span>` : `<span class="tag sun">${esc(t('licTrial').replace('{n}',trialLeft()))}</span>`;
 }
 function applyDir(){ document.documentElement.lang = LANG; document.documentElement.dir = RTL.includes(LANG)?'rtl':'ltr'; }
-window.addEventListener('hashchange', ()=>{ const v=location.hash.slice(1); if(VIEWS.includes(v) && v!==view){ view=v; render(); } });
+window.addEventListener('hashchange', ()=>{ if(location.hash.startsWith('#rx=')){ RX=location.hash.slice(4); try{ history.replaceState(null,'',location.pathname+location.search+'#journal'); }catch(e){} return showRx(); } const v=location.hash.slice(1); if(VIEWS.includes(v) && v!==view){ view=v; render(); } });
 
 function render(){
   renderNav();
@@ -1715,6 +1722,25 @@ async function autoActivateFromCheckout(){
   <div class="btns"><button class="btn" id="akCopy">${t('copy')}</button><button class="btn p" onclick="closeModal()">${t('close')}</button></div>`);
   $('#akCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(key); toast(t('copied')); }catch(e){ } };
 }
+/* ===== Lieferantenrechnung per QR (#rx=) — z. B. von Sonne Markt =====
+   Format: 1~Lieferant~USt-IdNr~RechnungsNr~JJJJMMTT~netto19~ust19~netto7~ust7~netto0~brutto (Beträge in Cent) */
+function parseRx(raw){ const a=decodeURIComponent(raw).split('~'); if(a[0]!=='1'||a.length<11) return null;
+  const c=x=>{ const n=parseInt(x,10); return isFinite(n)&&n>=0?n/100:NaN; }; const d=a[4];
+  if(!/^\d{8}$/.test(d)) return null; const v={seller:a[1].slice(0,80), vat:a[2].slice(0,20), no:a[3].slice(0,40), date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,
+    n19:c(a[5]), v19:c(a[6]), n7:c(a[7]), v7:c(a[8]), n0:c(a[9]), g:c(a[10])};
+  if([v.n19,v.v19,v.n7,v.v7,v.n0,v.g].some(x=>isNaN(x))||!(v.g>0)||!v.no) return null; return v; }
+function showRx(){ if(!RX) return; const v=parseRx(RX); RX=null; if(!v) return toast(t('rxBad'));
+  const dup=S.entries.some(e=>e.beleg===v.no&&String(e.text||'').includes(v.seller)&&!e.storno);
+  const rows=[[19,v.n19,v.v19],[7,v.n7,v.v7],[0,v.n0,0]].filter(r=>r[1]>0);
+  modal(`<h2>${t('rxT')}</h2><p><b>${esc(v.seller)}</b>${v.vat?` · ${esc(v.vat)}`:''}<br>${t('invNo')}: <b class="mono">${esc(v.no)}</b> · ${dDe(v.date)}</p>
+  <table><tbody>${rows.map(r=>`<tr><td>${t('rxGoods')} ${r[0]} %</td><td class="r">${eur(r[1])}${r[2]?` + ${eur(r[2])}`:''}</td></tr>`).join('')}<tr class="tot"><td>${t('rxTotal')}</td><td class="r">${eur(v.g)}</td></tr></tbody></table>
+  ${dup?`<div class="note bad">${t('rxDup')}</div>`:`<p style="margin:14px 0 6px"><b>${t('rxQ')}</b></p><div class="btns" style="flex-direction:column;align-items:stretch"><button class="btn p" data-rxp="bank">${t('rxBank')}</button><button class="btn p" data-rxp="kasse">${t('rxCash')}</button><button class="btn" data-rxp="verb">${t('rxOpen')}</button></div>`}
+  <p class="sub" style="margin-top:10px">${t('rxPaper')}</p><div class="btns"><button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+  document.querySelectorAll('[data-rxp]').forEach(b=>b.onclick=()=>{ if(!canWrite()) return toast(t('errTrial')); const kl=S.settings.klein; let n=0;
+    rows.forEach(([r,net,vat])=>{ const e={date:v.date, beleg:v.no, text:`${v.seller} ${v.no}`, soll:r===19?'we19':r===7?'we7':'we0', haben:b.dataset.rxp, amount:r2(net+vat), tax:kl||!r?'':(r===19?'V19':'V7')};
+      if(validate(e,true)) return; addEntry(e); n++; });
+    if(!n) return toast(t('errLocked')); if(INTEG.ok) autoLock(); persist(); closeModal(); view='journal'; render(); toast(t('rxDone')); });
+}
 /* ============================== DEMO ============================== */
 function loadDemo(){
   if(realCount()>0) return toast(t('errReal'));
@@ -1737,7 +1763,7 @@ function loadDemo(){
   persist(); toast(t('demoLoaded')); view='dash'; render();
 }
 
-applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(recheckLicense, 1500);
+applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(recheckLicense, 1500); setTimeout(showRx, 400);
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
