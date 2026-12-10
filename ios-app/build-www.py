@@ -12,7 +12,7 @@ assert 'sonne-ios-hint' not in s
 i = s.rfind('</body>')
 s = s[:i] + '<script src="ios.js"></script>\n' + s[i:]
 open(os.path.join(www, 'index.html'), 'w', encoding='utf-8').write(s)
-for f in ['avv.html', 'gdpdu-01-08-2002.dtd', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'lager.js']:
+for f in ['avv.html', 'gdpdu-01-08-2002.dtd', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'lager.js', 'plus.js']:
     if os.path.exists(os.path.join(root, f)): shutil.copy(os.path.join(root, f), www)
 shutil.copytree(os.path.join(root, 'vendor'), os.path.join(www, 'vendor'))
 shutil.copy(os.path.join(here, 'ios.js'), www)

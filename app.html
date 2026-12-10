@@ -210,10 +210,106 @@ const ACC = [
  ['buchf','4955','6830','Buchführungskosten','تكاليف المحاسبة والمستشار الضريبي','X','V19'],
  ['geld','4970','6855','Nebenkosten des Geldverkehrs','رسوم بنكية','X',''],
  ['zinsaufw','2100','7300','Zinsen und ähnliche Aufwendungen','مصاريف الفوائد','X',''],
+ ['software', '0027', '0135', 'EDV-Software', 'برامج الكمبيوتر', 'A', ''],
+ ['lkw', '0350', '0540', 'Lkw', 'الشاحنات', 'A', ''],
+ ['bga', '0490', '0690', 'Sonstige Betriebs- und Geschäftsausstattung', 'تجهيزات أخرى', 'A', ''],
+ ['gelAnz', '1518', '1186', 'Geleistete Anzahlungen 19 % Vorsteuer', 'دفعات مقدّمة للموردين', 'A', 'V19'],
+ ['waren', '3980', '1140', 'Waren (Bestand)', 'مخزون البضاعة', 'A', ''],
+ ['sonstFord', '1500', '1300', 'Sonstige Vermögensgegenstände', 'مستحقات أخرى لنا', 'A', ''],
+ ['fordPers', '1530', '1340', 'Forderungen gegen Personal', 'سلف الموظفين', 'A', ''],
+ ['ewb', '0998', '1246', 'Einzelwertberichtigungen auf Forderungen', 'مخصص ديون مشكوك فيها', 'A', ''],
+ ['arap', '0980', '1900', 'Aktive Rechnungsabgrenzung', 'مصاريف مدفوعة مقدماً', 'A', ''],
+ ['vstE19', '1574', '1404', 'Vorsteuer aus innergemeinschaftlichem Erwerb 19 %', 'ضريبة مدخلات شراء أوروبي 19%', 'A', ''],
+ ['vstE7', '1572', '1402', 'Vorsteuer aus innergemeinschaftlichem Erwerb', 'ضريبة مدخلات شراء أوروبي 7%', 'A', ''],
+ ['vst13b', '1577', '1407', 'Abziehbare Vorsteuer nach § 13b UStG 19 %', 'ضريبة مدخلات §13b', 'A', ''],
+ ['eust', '1588', '1433', 'Entstandene Einfuhrumsatzsteuer', 'ضريبة الاستيراد', 'A', ''],
+ ['erhAnz', '1718', '3272', 'Erhaltene, versteuerte Anzahlungen 19 % USt', 'دفعات مقدّمة من العملاء', 'L', 'U19'],
+ ['lohnV', '1740', '3720', 'Verbindlichkeiten aus Lohn und Gehalt', 'رواتب مستحقة', 'L', ''],
+ ['lstV', '1741', '3730', 'Verbindlichkeiten aus Lohn- und Kirchensteuer', 'ضريبة رواتب مستحقة', 'L', ''],
+ ['svV', '1742', '3740', 'Verbindlichkeiten im Rahmen der sozialen Sicherheit', 'تأمينات مستحقة', 'L', ''],
+ ['rueck', '0970', '3070', 'Sonstige Rückstellungen', 'مخصصات أخرى', 'L', ''],
+ ['rueckJA', '0977', '3095', 'Rückstellungen für Abschluss- und Prüfungskosten', 'مخصص تكاليف الميزانية', 'L', ''],
+ ['gewstR', '0956', '3035', 'Gewerbesteuerrückstellung', 'مخصص ضريبة التجارة', 'L', ''],
+ ['prap', '0990', '3900', 'Passive Rechnungsabgrenzung', 'إيرادات مقبوضة مقدماً', 'L', ''],
+ ['ustE19', '1774', '3804', 'Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %', 'ضريبة شراء أوروبي 19%', 'L', ''],
+ ['ustE7', '1772', '3802', 'Umsatzsteuer aus innergemeinschaftlichem Erwerb', 'ضريبة شراء أوروبي 7%', 'L', ''],
+ ['ust13b', '1787', '3837', 'Umsatzsteuer nach § 13b UStG 19 %', 'ضريبة §13b', 'L', ''],
+ ['privSt', '1810', '2150', 'Privatsteuern', 'ضرائب شخصية', 'P', ''],
+ ['erlEUd', '8336', '4336', 'Erlöse aus im anderen EU-Land steuerpflichtigen sonstigen Leistungen', 'خدمات لشركات أوروبية', 'R', ''],
+ ['erlExp', '8120', '4120', 'Steuerfreie Umsätze § 4 Nr. 1a UStG', 'تصدير خارج أوروبا', 'R', ''],
+ ['erlS19', '8720', '4720', 'Erlösschmälerungen 19 % USt', 'مرتجعات وتخفيضات بيع 19%', 'R', 'U19'],
+ ['erlS7', '8710', '4710', 'Erlösschmälerungen 7 % USt', 'مرتجعات وتخفيضات بيع 7%', 'R', 'U7'],
+ ['gSk19', '8736', '4736', 'Gewährte Skonti 19 % USt', 'خصم دفع مبكر للعملاء 19%', 'R', 'U19'],
+ ['gSk7', '8731', '4731', 'Gewährte Skonti 7 % USt', 'خصم دفع مبكر للعملاء 7%', 'R', 'U7'],
+ ['gSk0', '8730', '4730', 'Gewährte Skonti', 'خصم دفع مبكر للعملاء', 'R', ''],
+ ['wa19', '8910', '4620', 'Entnahme durch den Unternehmer (Waren) 19 % USt', 'بضاعة للاستعمال الشخصي 19%', 'R', 'U19'],
+ ['wa7', '8915', '4610', 'Entnahme durch den Unternehmer (Waren) 7 % USt', 'بضاعة للاستعمال الشخصي 7%', 'R', 'U7'],
+ ['pkwP19', '8921', '4645', 'Private Kfz-Nutzung 19 % USt', 'استعمال السيارة شخصياً 19%', 'R', 'U19'],
+ ['pkwP0', '8924', '4639', 'Private Kfz-Nutzung ohne USt', 'استعمال السيارة شخصياً بلا ضريبة', 'R', ''],
+ ['anlG', '8820', '4845', 'Erlöse aus Anlagenverkäufen 19 % USt (Buchgewinn)', 'بيع أصل بربح', 'R', 'U19'],
+ ['anlV', '8801', '6885', 'Erlöse aus Anlagenverkäufen 19 % USt (Buchverlust)', 'بيع أصل بخسارة', 'R', 'U19'],
+ ['rbwG', '2315', '4855', 'Anlagenabgänge (Restbuchwert bei Buchgewinn)', 'قيمة أصل مُباع (ربح)', 'X', ''],
+ ['rbwV', '2310', '6895', 'Anlagenabgänge (Restbuchwert bei Buchverlust)', 'قيمة أصل مُباع (خسارة)', 'X', ''],
+ ['bnk', '3800', '5800', 'Bezugsnebenkosten', 'تكاليف الشحن والتوريد', 'X', 'V19'],
+ ['leergut', '3830', '5820', 'Leergut', 'العبوات والرهن (Pfand)', 'X', 'V19'],
+ ['zoll', '3850', '5840', 'Zölle und Einfuhrabgaben', 'الجمارك', 'X', ''],
+ ['igE19', '3425', '5425', 'Innergemeinschaftlicher Erwerb 19 %', 'شراء من دول أوروبا 19%', 'X', 'E19'],
+ ['igE7', '3420', '5420', 'Innergemeinschaftlicher Erwerb 7 %', 'شراء من دول أوروبا 7%', 'X', 'E7'],
+ ['leEU', '3123', '5923', 'Sonstige Leistungen EU-Unternehmer 19 % (§ 13b)', 'خدمات من شركات أوروبية', 'X', 'D19'],
+ ['leAus', '3125', '5925', 'Leistungen ausländischer Unternehmer 19 % (§ 13b)', 'خدمات من شركات خارج أوروبا', 'X', 'R19'],
+ ['bau13b', '3120', '5920', 'Bauleistungen § 13b UStG 19 %', 'أعمال بناء §13b', 'X', 'R19'],
+ ['frLeist', '3106', '5906', 'Fremdleistungen 19 % Vorsteuer', 'خدمات مشتراة', 'X', 'V19'],
+ ['nl19', '3720', '5720', 'Nachlässe 19 % Vorsteuer', 'مرتجعات وتخفيضات شراء 19%', 'X', 'V19'],
+ ['nl7', '3710', '5710', 'Nachlässe 7 % Vorsteuer', 'مرتجعات وتخفيضات شراء 7%', 'X', 'V7'],
+ ['sk19', '3736', '5736', 'Erhaltene Skonti 19 % Vorsteuer', 'خصم دفع مبكر من المورد 19%', 'X', 'V19'],
+ ['sk7', '3731', '5731', 'Erhaltene Skonti 7 % Vorsteuer', 'خصم دفع مبكر من المورد 7%', 'X', 'V7'],
+ ['sk0', '3730', '5730', 'Erhaltene Skonti', 'خصم دفع مبكر من المورد', 'X', ''],
+ ['boni19', '3760', '5760', 'Erhaltene Boni 19 % Vorsteuer', 'مكافآت شراء 19%', 'X', 'V19'],
+ ['boni7', '3750', '5750', 'Erhaltene Boni 7 % Vorsteuer', 'مكافآت شراء 7%', 'X', 'V7'],
+ ['bestV', '3960', '5880', 'Bestandsveränderungen Waren', 'تغيّر المخزون', 'X', ''],
+ ['mini', '4195', '6035', 'Löhne für Minijobs', 'رواتب ميني جوب', 'X', ''],
+ ['miniSt', '4194', '6036', 'Pauschale Steuer für Minijobber', 'ضريبة ميني جوب', 'X', ''],
+ ['bg', '4138', '6120', 'Beiträge zur Berufsgenossenschaft', 'تأمين حوادث العمل', 'X', ''],
+ ['reinig', '4250', '6330', 'Reinigung', 'التنظيف', 'X', 'V19'],
+ ['instRaum', '4260', '6335', 'Instandhaltung betrieblicher Räume', 'صيانة المحل', 'X', 'V19'],
+ ['gewst', '4320', '7610', 'Gewerbesteuer', 'ضريبة التجارة', 'X', ''],
+ ['abgab', '4390', '6430', 'Sonstige Abgaben', 'رسوم رسمية أخرى', 'X', ''],
+ ['kfzVers', '4520', '6520', 'Fahrzeug-Versicherungen', 'تأمين السيارة', 'X', ''],
+ ['leasKfz', '4570', '6560', 'Mietleasing Kfz', 'استئجار سيارة (Leasing)', 'X', 'V19'],
+ ['kfzS', '4580', '6570', 'Sonstige Fahrzeugkosten', 'مصاريف سيارة أخرى', 'X', 'V19'],
+ ['gesch', '4630', '6610', 'Geschenke abzugsfähig', 'هدايا معترف بها', 'X', 'V19'],
+ ['geschN', '4635', '6620', 'Geschenke nicht abzugsfähig', 'هدايا غير معترف بها', 'X', ''],
+ ['bewN', '4654', '6644', 'Nicht abzugsfähige Bewirtungskosten', 'ضيافة غير معترف بها (30%)', 'X', 'V19'],
+ ['reiseVpf', '4674', '6674', 'Reisekosten Unternehmer Verpflegungsmehraufwand', 'بدل طعام السفر', 'X', ''],
+ ['reiseUeb', '4676', '6680', 'Reisekosten Unternehmer Übernachtung', 'مبيت السفر', 'X', 'V7'],
+ ['verpack', '4710', '6710', 'Verpackungsmaterial', 'مواد التغليف', 'X', 'V19'],
+ ['fracht', '4730', '6740', 'Ausgangsfrachten', 'شحن للعملاء', 'X', 'V19'],
+ ['provis', '4760', '6770', 'Verkaufsprovisionen', 'عمولات البيع', 'X', 'V19'],
+ ['wartung', '4806', '6495', 'Wartungskosten für Hard- und Software', 'صيانة الأجهزة والبرامج', 'X', 'V19'],
+ ['repar', '4809', '6490', 'Sonstige Reparaturen und Instandhaltung', 'إصلاحات أخرى', 'X', 'V19'],
+ ['afaKfz', '4832', '6222', 'Abschreibungen auf Fahrzeuge', 'إهلاك السيارات', 'X', ''],
+ ['afaSw', '4822', '6200', 'Abschreibungen auf immaterielle Vermögensgegenstände', 'إهلاك البرامج', 'X', ''],
+ ['fachlit', '4940', '6820', 'Zeitschriften, Bücher, digitale Medien', 'كتب ومجلات مهنية', 'X', 'V7'],
+ ['fortb', '4945', '6821', 'Fortbildungskosten', 'دورات تدريب', 'X', 'V19'],
+ ['lizenz', '4964', '6837', 'Lizenzen, Konzessionen', 'تراخيص واشتراكات برامج', 'X', 'V19'],
+ ['abfall', '4969', '6859', 'Abfallbeseitigung', 'التخلص من النفايات', 'X', 'V19'],
+ ['betrBed', '4980', '6850', 'Sonstiger Betriebsbedarf', 'مستلزمات العمل', 'X', 'V19'],
+ ['werkz', '4985', '6845', 'Werkzeuge und Kleingeräte', 'عدد وأدوات صغيرة', 'X', 'V19'],
+ ['jaKost', '4957', '6827', 'Abschluss- und Prüfungskosten', 'تكاليف الميزانية السنوية', 'X', 'V19'],
+ ['ford19', '2406', '6936', 'Forderungsverluste 19 % USt', 'ديون معدومة 19%', 'X', 'U19'],
+ ['ford7', '2401', '6931', 'Forderungsverluste 7 % USt', 'ديون معدومة 7%', 'X', 'U7'],
+ ['ford0', '2400', '6930', 'Forderungsverluste', 'ديون معدومة', 'X', ''],
+ ['ewbA', '2451', '6923', 'Einstellungen in die Einzelwertberichtigung', 'تكوين مخصص ديون', 'X', ''],
+ ['zinsLang', '2120', '7320', 'Zinsaufwendungen für langfristige Verbindlichkeiten', 'فوائد القروض', 'X', ''],
 ];
 const RATES = {U19:.19, U7:.07, V19:.19, V7:.07};
+/* Steuerschuld des Leistungsempfängers (Betrag = netto): E=innergemeinschaftl. Erwerb, D=EU-Dienstleistung § 13b Abs. 1, R=übrige § 13b; Endung K = ohne Vorsteuerabzug (Kleinunternehmer) */
+const RC = {E19:[.19,'ustE19','vstE19'], E7:[.07,'ustE7','vstE7'], D19:[.19,'ust13b','vst13b'], R19:[.19,'ust13b','vst13b']};
+const rcOf = x => x ? RC[String(x).replace(/K$/,'')] : null;
+/* echte DATEV-Automatikkonten: nur dort entfällt der Steuerschlüssel im Export */
+const AUTOACC = new Set(['erl19','erl7','we19','we7','gelAnz','erhAnz','erlS19','erlS7','gSk19','gSk7','wa19','wa7','pkwP19','anlG','anlV','igE19','igE7','leEU','leAus','bau13b','frLeist','nl19','nl7','sk19','sk7','boni19','boni7','ford19','ford7']);
 const TAXACC = {U19:'ust19', U7:'ust7', V19:'vst19', V7:'vst7'};
-const BU = {U19:'3', U7:'2', V19:'9', V7:'8'}; // DATEV-Steuerschlüssel
+const BU = {U19:'3', U7:'2', V19:'9', V7:'8', E19:'19', E7:'18', D19:'94', R19:'94'}; // DATEV-Steuerschlüssel
 const r2 = x => Math.round((x + (x>=0?1:-1)*Number.EPSILON) * 100) / 100;
 
 function parseNum(s){
@@ -234,11 +330,16 @@ function makeCore(state){
 
   function lines(e){
     const G = r2(e.amount);
+    const rc = rcOf(e.tax);
+    if(rc){ const tax=r2(G*rc[0]), code=String(e.tax).replace(/K$/,''), kl=/K$/.test(e.tax), rev=pl(type(e.haben))&&!pl(type(e.soll));
+      const A=rev?'H':'S', B=rev?'S':'H', cost=rev?e.haben:e.soll, oth=rev?e.soll:e.haben;
+      const L=[{a:cost,s:A,v:kl?r2(G+tax):G,base:code,bv:G}]; if(!kl) L.push({a:rc[2],s:A,v:tax,tx:code}); L.push({a:rc[1],s:B,v:tax,tx:code,rc:code},{a:oth,s:B,v:G}); return L; }
     if(!e.tax || !RATES[e.tax]) return [{a:e.soll,s:'S',v:G},{a:e.haben,s:'H',v:G}];
     const net = r2(G/(1+RATES[e.tax])), tax = r2(G-net);
     const ts = type(e.soll), th = type(e.haben);
     let side;
-    if(pl(th) && !pl(ts)) side='H'; else if(pl(ts) && !pl(th)) side='S'; else side = e.tax[0]==='U' ? 'H' : 'S';
+    const ANZ=k=>k==='gelAnz'||k==='erhAnz';
+    if(ANZ(e.soll)) side='S'; else if(ANZ(e.haben)) side='H'; else if(pl(th) && !pl(ts)) side='H'; else if(pl(ts) && !pl(th)) side='S'; else side = e.tax[0]==='U' ? 'H' : 'S';
     const ta = TAXACC[e.tax];
     if(side==='H') return [{a:e.soll,s:'S',v:G},{a:e.haben,s:'H',v:net,base:e.tax},{a:ta,s:'H',v:tax,tx:e.tax}];
     return [{a:e.soll,s:'S',v:net,base:e.tax},{a:ta,s:'S',v:tax,tx:e.tax},{a:e.haben,s:'H',v:G}];
@@ -279,7 +380,7 @@ function makeCore(state){
     return {akt, pas, ekLines, vor, privY, profit:g.profit, A, L, EK, P:r2(L+EK), ok: Math.abs(r2(A-(L+EK)))<0.005};
   }
   function ustva(from, to){
-    let b19=0,b7=0, t19=0,t7=0, vst=0, igl=0, frei=0;
+    let b19=0,b7=0, t19=0,t7=0, vst=0, igl=0, frei=0, exp=0, eud=0, eust=0, vE=0, v13=0; const x={E19:0,E7:0,D19:0,R19:0}, xt={E19:0,E7:0,D19:0,R19:0};
     for(const e of state.entries){ if(e.date<from || e.date>to) continue;
       for(const l of lines(e)){
         const sg = l.s==='H' ? 1 : -1;
@@ -290,19 +391,28 @@ function makeCore(state){
         if(l.a==='vst19'||l.a==='vst7') vst = r2(vst - sg*l.v);
         if(l.a==='erligl') igl = r2(igl + sg*l.v);
         if(l.a==='erl0') frei = r2(frei + sg*l.v);
+        if(l.a==='erlExp') exp = r2(exp + sg*l.v);
+        if(l.a==='erlEUd') eud = r2(eud + sg*l.v);
+        if(l.a==='eust') eust = r2(eust - sg*l.v);
+        if(l.a==='vstE19'||l.a==='vstE7') vE = r2(vE - sg*l.v);
+        if(l.a==='vst13b') v13 = r2(v13 - sg*l.v);
+        if(l.base && RC[l.base]) x[l.base] = r2(x[l.base] - sg*l.bv);
+        if(l.rc) xt[l.rc] = r2(xt[l.rc] + sg*l.v);
       } }
-    return {kz81:b19, kz86:b7, t19, t7, kz41:igl, kz48:frei, kz66:vst, kz83:r2(t19+t7-vst)};
+    const ustRC=r2(xt.E19+xt.E7+xt.D19+xt.R19), vAll=r2(vst+eust+vE+v13);
+    return {kz81:b19, kz86:b7, t19, t7, kz41:igl, kz48:frei, kz66:vst, kz43:exp, kz21:eud, kz62:eust, kz61:vE, kz67:v13, x, xt, ustAll:r2(t19+t7+ustRC), vAll, kz83:r2(t19+t7+ustRC-vAll)};
   }
   function euer(y){
     const g = guv(y), u = ustva(y+'-01-01', y+'-12-31');
     const b = balances(inYear(y));
     const ustPaid = saldo(b,'ustvz');
     const groups = {};
-    const grp = k => ({we19:'we',we7:'we',we0:'we',gehalt:'pers',sozial:'pers',miete:'raum',energie:'raum',afa:'afa',gwgafa:'afa',kfz:'kfz',kfzrep:'kfz',kfzsteuer:'kfz'}[k] || 'sonst');
+    const grp = k => ({we19:'we',we7:'we',we0:'we',gehalt:'pers',sozial:'pers',miete:'raum',energie:'raum',afa:'afa',gwgafa:'afa',kfz:'kfz',kfzrep:'kfz',kfzsteuer:'kfz',bnk:'we',leergut:'we',zoll:'we',igE19:'we',igE7:'we',leEU:'we',leAus:'we',bau13b:'we',frLeist:'we',nl19:'we',nl7:'we',sk19:'we',sk7:'we',sk0:'we',boni19:'we',boni7:'we',bestV:'we',mini:'pers',miniSt:'pers',bg:'pers',reinig:'raum',instRaum:'raum',afaKfz:'afa',afaSw:'afa',rbwG:'afa',rbwV:'afa',kfzVers:'kfz',leasKfz:'kfz',kfzS:'kfz'}[k] || 'sonst');
     for(const [k,v] of g.exp){ const gk=grp(k); groups[gk]=r2((groups[gk]||0)+v); }
-    const ein = r2(g.R + u.t19 + u.t7);
-    const aus = r2(g.X + u.kz66 + ustPaid);
-    return {erl:g.R, ust:r2(u.t19+u.t7), ein, groups, vst:u.kz66, ustPaid, aus, gewinn:r2(ein-aus)};
+    const ein = r2(g.R + u.ustAll);
+    const na = r2(['bewN','geschN','gewst'].reduce((z,k)=>z+saldo(b,k),0));
+    const aus = r2(g.X + u.vAll + ustPaid);
+    return {na, erl:g.R, ust:u.ustAll, ein, groups, vst:u.vAll, ustPaid, aus, gewinn:r2(ein-aus)};
   }
   return {list, acc, no, type, lines, balances, saldo, inYear, upTo, between, guv, bilanz, ustva, euer};
 }
@@ -875,7 +985,7 @@ const accSub = a => (LANG==='ar'||LANG==='de') ? '' : (LANG==='en' ? a[3] : (ACC
 /* ============================== STATE ============================== */
 const KEY = 'sonne-buchhaltung-v1';
 const today = () => new Date().toISOString().slice(0,10);
-function blank(){ return {v:1, settings:{firm:'',owner:'',address:'',stnr:'',ustid:'',iban:'',bic:'',bankName:'',email:'',phone:'',skr:'03',klein:false,prefix:'RE',terms:14,year:String(new Date().getFullYear()),lockedUntil:'',license:'',lang:'ar'}, entries:[], invoices:[], customAccounts:[], audit:[], seq:1}; }
+function blank(){ return {v:1, settings:{firm:'',owner:'',address:'',stnr:'',ustid:'',iban:'',bic:'',bankName:'',email:'',phone:'',skr:'03',klein:false,prefix:'RE',terms:14,year:String(new Date().getFullYear()),lockedUntil:'',license:'',lang:'ar'}, entries:[], invoices:[], customAccounts:[], assets:[], audit:[], seq:1}; }
 let S = blank();
 try{ const raw = localStorage.getItem(KEY); if(raw){ const p = JSON.parse(raw); if(p && p.entries) S = Object.assign(blank(), p, {settings:Object.assign(blank().settings, p.settings)}); } }catch(e){}
 LANG = S.settings.lang || 'ar';
@@ -1134,7 +1244,7 @@ function makeZip(files){ const enc=new TextEncoder(), parts=[], cd=[]; let off=0
 const num2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 const csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 const yearEntries=Y=>S.entries.filter(C.inYear(Y)).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
-function datevBU(e){ if(!e.tax) return ''; const as=C.acc(e.soll), ah=C.acc(e.haben); if((as&&as[6]===e.tax)||(ah&&ah[6]===e.tax)) return ''; return BU[e.tax]||''; }
+function datevBU(e){ if(!e.tax) return ''; const as=C.acc(e.soll), ah=C.acc(e.haben), auto=a=>a&&AUTOACC.has(a[0])&&a[6]===String(e.tax).replace(/K$/,''); if(auto(as)||auto(ah)) return ''; return BU[e.tax]||''; }
 function exportDatev(){ const s=S.settings, Y=s.year, now=new Date(), p2=n=>String(n).padStart(2,'0');
   const ts=`${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}${String(now.getMilliseconds()).padStart(3,'0')}`;
   const es=yearEntries(Y); const from=es.length?es[0].date.replace(/-/g,''):Y+'0101', to=es.length?es[es.length-1].date.replace(/-/g,''):Y+'1231';
@@ -1181,7 +1291,7 @@ const sgn = v => `<span class="num ${v<0?'neg':''}">${fmt(v)} €</span>`;
 const dDe = d => d ? d.split('-').reverse().join('.') : '';
 const accLabel = k => { const a = C.acc(k); if(!a) return '?'; return `<span class="num">${C.no(k)}</span> ${esc(accName(a))}`; };
 const accOpts = (sel) => C.list.slice().sort((x,y)=>C.no(x[0]).localeCompare(C.no(y[0]))).map(a=>`<option value="${a[0]}" ${a[0]===sel?'selected':''}>${C.no(a[0])} – ${esc(LANG==='de'?a[3]:accName(a)+' · '+a[3])}</option>`).join('');
-const taxOpts = sel => `<option value="">${t('none')}</option>` + ['U19','U7','V19','V7'].map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k[0]==='U'?(t('taxU')):(t('taxV'))} ${k.slice(1)}%</option>`).join('');
+const taxOpts = sel => `<option value="">${t('none')}</option>` + ['U19','U7','V19','V7'].map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k[0]==='U'?(t('taxU')):(t('taxV'))} ${k.slice(1)}%</option>`).join('') + ['E19','E7','D19','R19'].flatMap(k=>k===sel?[k]:sel===k+'K'?[k+'K']:S.settings.klein?[k+'K']:[k]).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k[0]==='E'?'EU ('+k.replace(/\D/g,'')+' %)':k[0]==='D'?'§ 13b EU':'§ 13b'}</option>`).join('');
 function toast(m){ const el=$('#toast'); el.textContent=m; el.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('on'),2200); }
 function modal(html){ $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); }
@@ -1201,12 +1311,13 @@ const ICONS = {
  dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
  journal:'<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
  invoices:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6"/>',
+ assist:'<path d="M12 3l2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7zM19 16v5M16.5 18.5h5"/>',
  stock:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
  accounts:'<path d="M4 6h16M4 12h16M4 18h10"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>'
 };
-const VIEWS = ['dash','journal','invoices','stock','reports','accounts','settings'];
+const VIEWS = ['dash','journal','invoices','assist','stock','reports','accounts','settings'];
 let RX=null; try{ const h=location.hash||''; if(h.startsWith('#rx=')){ RX=h.slice(4); history.replaceState(null,'',location.pathname+location.search+'#journal'); } }catch(e){}
 let view = (location.hash||'').slice(1); if(!VIEWS.includes(view)) view='dash';
 let rTab = 'tSalden';
@@ -1230,13 +1341,14 @@ function render(){
   if(view==='dash') m.innerHTML = integBar + head(t('dash'), yearSel) + vDash();
   if(view==='journal') m.innerHTML = integBar + head(t('journal'), yearSel) + vJournal();
   if(view==='invoices') m.innerHTML = integBar + head(t('invoices'), yearSel) + vInvoices();
+  if(view==='assist') m.innerHTML = integBar + head(t('assist'), yearSel) + (window.vAssist ? vAssist() : '');
   if(view==='stock') m.innerHTML = head(t('stock')) + (window.vStock ? vStock() : '');
   if(view==='reports') m.innerHTML = integBar + head(t('reports'), yearSel) + vReports();
   if(view==='accounts') m.innerHTML = head(t('accounts')) + vAccounts();
   if(view==='settings') m.innerHTML = head(t('settings')) + vSettings();
   if(view!=='settings') m.insertAdjacentHTML('afterbegin', trialBanner());
   const ys = $('#yearSel'); if(ys) ys.onchange = () => { S.settings.year = ys.value; persist(); render(); };
-  if(!(view==='stock' && !window.vStock)) bind[view] && bind[view]();
+  if(!((view==='stock' && !window.vStock)||(view==='assist' && !window.vAssist))) bind[view] && bind[view]();
 }
 function yearsList(){ const s = new Set([String(new Date().getFullYear()), S.settings.year]); S.entries.forEach(e=>s.add(e.date.slice(0,4))); return [...s].sort().reverse(); }
 
@@ -1348,7 +1460,7 @@ bind.journal = () => {
   const prev = () => { const e = entryFromForm(); if(!(e.amount>0) || e.soll===e.haben){ $('#fPrev').textContent=''; return; }
     $('#fPrev').innerHTML = `<b>${t('bookPrev')}</b> ` + C.lines(e).map(l=>`${l.s==='S'?(t('bookS')):(t('bookH'))} ${accLabel(l.a)} ${eur(l.v)}`).join(' &nbsp;|&nbsp; '); };
   ['#fAmt','#fTax','#fSoll','#fHaben'].forEach(s=>$(s).addEventListener('input',prev));
-  const auto = () => { const s=C.acc($('#fSoll').value), h=C.acc($('#fHaben').value); const a=(h&&h[6])||(s&&s[6])||''; $('#fTax').value = S.settings.klein && a[0]==='U' ? '' : (S.settings.klein && a[0]==='V' ? '' : a); prev(); };
+  const auto = () => { const s=C.acc($('#fSoll').value), h=C.acc($('#fHaben').value); const a=(h&&h[6])||(s&&s[6])||''; $('#fTax').value = S.settings.klein && a[0]==='U' ? '' : (S.settings.klein && a[0]==='V' ? '' : (S.settings.klein && rcOf(a) ? a+'K' : a)); prev(); };
   $('#fSoll').addEventListener('change',auto); $('#fHaben').addEventListener('change',auto);
   document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{ const x=TPL[+b.dataset.tpl]; $('#fSoll').value=x[1]; $('#fHaben').value=x[2]; $('#fTax').value=S.settings.klein?'':x[3]; if(!$('#fText').value) $('#fText').value=t(x[0]); $('#fAmt').focus(); prev(); });
   if(S.settings.klein && !editId) $('#fTax').value='';
@@ -1379,8 +1491,8 @@ function bindRowActions(){
     confirmBox(`${t('storno')}: ${esc(e.text)} (${fmt(e.amount)} €)?`, ()=>{ stornoEntry(e); persist(); render(); }); });
 }
 function stornoEntry(e){
-  let d = today(); if(isLocked(d)) { const x=new Date(S.settings.lockedUntil); x.setDate(x.getDate()+1); d=x.toISOString().slice(0,10); }
-  addEntry({date:d, beleg:e.beleg, text:'Storno: '+e.text, soll:e.haben, haben:e.soll, amount:e.amount, tax:e.tax, storno:e.id});
+  let d = e.cl ? e.date : today(); if(!e.cl && isLocked(d)) { const x=new Date(S.settings.lockedUntil); x.setDate(x.getDate()+1); d=x.toISOString().slice(0,10); }
+  addEntry({date:d, beleg:e.beleg, text:'Storno: '+e.text, soll:e.haben, haben:e.soll, amount:e.amount, tax:e.tax, storno:e.id, ...(e.cl?{cl:1}:{}), ...(e.op?{op:e.op}:{}), ...(e.uid?{uid:e.uid}:{})});
 }
 function confirmBox(msg, fn){
   modal(`<h2>${t('confirm')}</h2><p>${msg}</p><div class="btns"><button class="btn p" id="okB">${t('confirm')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
@@ -1467,9 +1579,10 @@ bind.invoices = () => {
   document.querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>{ const inv=S.invoices.find(i=>i.id===b.dataset.ip); const tt=invTotals(inv);
     modal(`<h2>${t('pay')} · <span class="mono">${esc(inv.no)}</span></h2><div class="row" style="grid-template-columns:1fr 1fr 1fr"><div><label>${t('date')}</label><input type="date" id="pD" value="${today()}"></div><div><label>${t('payVia')}</label><select id="pA"><option value="bank">${accLabel('bank').replace(/<[^>]+>/g,'')}</option><option value="kasse">${accLabel('kasse').replace(/<[^>]+>/g,'')}</option></select></div><div><label>${t('amount')}</label><input id="pV" class="num" value="${fmt(tt.gross)}"></div></div>
     <div class="btns" style="margin-top:14px"><button class="btn p" id="pOk">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
+    if(window.Plus) return Plus.pay(inv);
     $('#pOk').onclick=()=>{ const e={date:$('#pD').value,beleg:inv.no,text:`Zahlung ${inv.no} ${inv.customer}`,soll:$('#pA').value,haben:'ford',amount:r2(parseNum($('#pV').value)),tax:''}; const err=validate(e,true); if(err) return toast(err);
       addEntry(e); inv.paid=e.date; persist(); closeModal(); toast(t('saved')); render(); }; });
-  document.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ const inv=S.invoices.find(i=>i.id===b.dataset.ic);
+  document.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ const inv=S.invoices.find(i=>i.id===b.dataset.ic); if(window.Plus&&Plus.paidSum(inv)>0) return toast(t('plPartial'));
     confirmBox(`${t('storno')} ${esc(inv.no)}?`, ()=>{ (inv.entryIds||[]).forEach(id=>{ const e=S.entries.find(x=>x.id===id); if(e) stornoEntry(e); }); inv.cancelled=today(); log('invoice-cancel',{no:inv.no}); persist(); render(); }); });
 };
 /* Werbung auf der Rechnung: QR-Code führt zur Sonne-Buchhaltung-Seite (kostenlos testen) */
@@ -1502,7 +1615,7 @@ function showInvoice(id){
 /* ============================== REPORTS ============================== */
 let ustP = 'Q'+Math.ceil((new Date().getMonth()+1)/3);
 function vReports(){
-  const tabs=['tSalden','tGuv','tBilanz','tEuer','tUst','tKasse'];
+  const tabs=['tSalden','tGuv','tBilanz','tEuer','tUst','tKasse'].concat(window.Plus?Plus.tabs:[]);
   return `<div class="tabs">${tabs.map(x=>`<button class="${x===rTab?'on':''}" data-rt="${x}">${t(x)}</button>`).join('')}</div><div class="card">${rep[rTab]()}</div>`;
 }
 const rep = {};
@@ -1524,7 +1637,7 @@ rep.tEuer = () => { const e=C.euer(S.settings.year); const G={we:'gWe',pers:'gPe
   return `<div class="note">${t('euerNote')}</div><table><tbody>
   <tr class="sec"><td colspan="2">${t('ein')}</td></tr><tr><td>${t('revenue')}</td><td class="r">${eur(e.erl)}</td></tr><tr><td>${t('ustIn')}</td><td class="r">${eur(e.ust)}</td></tr><tr class="tot"><td>${t('sum')}</td><td class="r">${eur(e.ein)}</td></tr>
   <tr class="sec"><td colspan="2">${t('aus')}</td></tr>${Object.entries(e.groups).map(([k,v])=>`<tr><td>${t(G[k])}</td><td class="r">${eur(v)}</td></tr>`).join('')}<tr><td>${t('vstOut')}</td><td class="r">${eur(e.vst)}</td></tr><tr><td>${t('ustPaidL')}</td><td class="r">${eur(e.ustPaid)}</td></tr><tr class="tot"><td>${t('sum')}</td><td class="r">${eur(e.aus)}</td></tr>
-  <tr class="tot"><td>${t('profit')}</td><td class="r">${sgn(e.gewinn)}</td></tr></tbody></table>`; };
+  <tr class="tot"><td>${t('profit')}</td><td class="r">${sgn(e.gewinn)}</td></tr>${e.na&&window.Plus?Plus.naRow(e):''}</tbody></table>`; };
 rep.tUst = () => { const Y=S.settings.year; let from,to;
   if(ustP[0]==='Q'){ const q=+ustP[1]; from=`${Y}-${String(q*3-2).padStart(2,'0')}-01`; to=`${Y}-${String(q*3).padStart(2,'0')}-31`; }
   else if(ustP==='Y'){ from=Y+'-01-01'; to=Y+'-12-31'; } else { from=`${Y}-${ustP}-01`; to=`${Y}-${ustP}-31`; }
@@ -1537,7 +1650,8 @@ rep.tUst = () => { const Y=S.settings.year; let from,to;
   <tr><td>${t('kz86')}</td><td class="r">${eur(Math.trunc(u.kz86))}</td><td class="r">${eur(u.t7)}</td></tr>
   <tr><td>${t('kz41')}</td><td class="r">${eur(Math.trunc(u.kz41))}</td><td></td></tr>
   <tr><td>${t('kz48')}</td><td class="r">${eur(Math.trunc(u.kz48))}</td><td></td></tr>
-  <tr><td>${t('kz66')}</td><td></td><td class="r">${eur(u.kz66)}</td></tr>
+  ${window.Plus?Plus.ustRows(u):''}
+  <tr><td>${t('kz66')}</td><td></td><td class="r">${eur(u.kz66)}</td></tr>${window.Plus?Plus.vstRows(u):''}
   <tr class="tot"><td>${t('kz83')}</td><td></td><td class="r">${sgn(u.kz83)}</td></tr></tbody></table>
   <p class="sub">${t('ustNote')} ${t('ustCent')}</p>`; };
 rep.tKasse = () => { const Y=S.settings.year; const start=Y+'-01-01';
@@ -1550,7 +1664,7 @@ rep.tKasse = () => { const Y=S.settings.year; const start=Y+'-01-01';
   <p class="sub">${t('tseNote')}</p>`; };
 bind.reports = () => {
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{ rTab=b.dataset.rt; render(); });
-  const u=$('#ustSel'); if(u) u.onchange=()=>{ ustP=u.value; render(); };
+  const u=$('#ustSel'); if(u) u.onchange=()=>{ ustP=u.value; render(); }; if(window.Plus) Plus.bindRep();
 };
 
 /* ============================== ACCOUNTS ============================== */
@@ -1769,6 +1883,7 @@ function loadDemo(){
 applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(recheckLicense, 1500); setTimeout(showRx, 400);
 </script>
 <script src="lager.js"></script>
+<script src="plus.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 /* iPhone/iPad: Hinweis „Zum Home-Bildschirm“ (Safari hat keinen Install-Button) */
