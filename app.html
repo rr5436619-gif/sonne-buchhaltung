@@ -1093,7 +1093,7 @@ const AVV_V='2026-11-30';
 const needConsent=()=>!!(SHOP.syncUrl && syncAuth() && !(S.settings.avv && S.settings.avv.v===AVV_V));
 function schedulePush(){ if(!SHOP.syncUrl||!syncAuth()||needConsent()) return; clearTimeout(pushT); pushT=setTimeout(doPush,3000); }
 async function doPush(){ const au=syncAuth(); if(pushing||!au||needConsent()||!INTEG.ok||!navigator.onLine||!realCount()||!S.audit.some(a=>a.h)) return;
-  pushing=true; try{ const r=await syncCall('/push',{auth:au,state:window.Lager&&Lager.forSync()&&Lager.data().length?Object.assign({},S,{stock:Lager.data()}):S});
+  pushing=true; try{ const r=await syncCall('/push',{auth:au,state:window.Lager&&Lager.forSync()&&Lager.data().length?Object.assign({},S,{stock:Lager.data(),stockLog:Lager.log()}):S});
     if(r.status===200){ syncMeta={at:new Date().toISOString(), n:r.d.n, h:r.d.h, err:'', docs:syncMeta.docs||[]}; setTimeout(uploadDocs,500); }
     else if(r.status===409){ pushing=false; return doPull(true); }
     else syncMeta.err=r.d.error||('http '+r.status);
@@ -1102,7 +1102,7 @@ async function doPull(fromConflict){ const au=syncAuth(); if(!au||needConsent()|
   try{ const r=await syncCall('/pull',{auth:au});
     if(r.status!==200){ syncMeta.err=r.d.error||('http '+r.status); }
     else if(r.d.empty||!r.d.state){ if(!fromConflict) schedulePush(); }
-    else { const srv=r.d.state; if(window.Lager) Lager.merge(srv.stock); delete srv.stock;
+    else { const srv=r.d.state; if(window.Lager) Lager.merge(srv.stock,srv.stockLog); delete srv.stock; delete srv.stockLog;
       if(!verifyBooks(srv).ok) syncMeta.err='server-integrity';
       else if(srv.audit.length===S.audit.length && auditPrefix(S.audit,srv.audit)) syncMeta={at:r.d.updated, n:r.d.n, h:r.d.h, err:'', docs:syncMeta.docs||[]};
       else if(realCount()===0 || auditPrefix(S.audit, srv.audit)){ adoptServer(srv, r.d); toast(t('syncLoaded')); }
@@ -1709,7 +1709,7 @@ bind.settings = () => {
   $('#lBtn').onclick=()=>{ const d=$('#lDate').value; if(!d) return; if(S.settings.lockedUntil && d<S.settings.lockedUntil) return toast(t('errUnlock'));
     confirmBox(`${t('lockBtn')}: ${dDe(d)}?<br><span class="sub">${t('lockInfo')}</span>`, ()=>{ S.settings.lockedUntil=d; log('lock',{text:d}); persist(); render(); }); };
   $('#bExp').onclick=doBackup;
-  $('#bImp').onchange=ev=>{ const file=ev.target.files[0]; if(!file) return; const rd=new FileReader(); rd.onload=()=>{ try{ const p=JSON.parse(rd.result); if(!p.entries||!p.settings) throw 0; if(realCount()>0) return toast(t('errReal')); if(!verifyBooks(p).ok) return toast(t('importTamper')); const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart}; S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings,keep)}); if(window.Lager) Lager.merge(S.stock); delete S.stock; if(!S.audit) S.audit=[]; if(!S.audit.some(a=>a.h)){ S.settings.chainV=0; } initIntegrity(); log('restore',{text:file.name, snap:snapEntries(S)}); persist(); INTEG=verifyBooks(S); toast(t('importOk')); render(); }catch(e){ toast(t('importBad')); } }; rd.readAsText(file); };
+  $('#bImp').onchange=ev=>{ const file=ev.target.files[0]; if(!file) return; const rd=new FileReader(); rd.onload=()=>{ try{ const p=JSON.parse(rd.result); if(!p.entries||!p.settings) throw 0; if(realCount()>0) return toast(t('errReal')); if(!verifyBooks(p).ok) return toast(t('importTamper')); const keep={license:S.settings.license, act:S.settings.act, trialStart:S.settings.trialStart}; S=Object.assign(blank(),p,{settings:Object.assign(blank().settings,p.settings,keep)}); if(window.Lager) Lager.merge(S.stock,S.stockLog); delete S.stock; delete S.stockLog; if(!S.audit) S.audit=[]; if(!S.audit.some(a=>a.h)){ S.settings.chainV=0; } initIntegrity(); log('restore',{text:file.name, snap:snapEntries(S)}); persist(); INTEG=verifyBooks(S); toast(t('importOk')); render(); }catch(e){ toast(t('importBad')); } }; rd.readAsText(file); };
   $('#bDemo').onclick=()=>loadDemo();
   $('#bReset').onclick=()=>{ if(realCount()>0) return toast(t('errReal')); confirmBox(t('resetQ'), ()=>{ const lic=S.settings.license, act=S.settings.act, ts=S.settings.trialStart, lang=S.settings.lang; S=blank(); S.settings.license=lic; S.settings.act=act; S.settings.trialStart=ts; S.settings.lang=lang; if(window.Lager) Lager.clear(); persist(); render(); }) };
   const lb=$('#licBtn'); if(lb) lb.onclick=async()=>{ lb.disabled=true; const err=await activateCode($('#licIn').value); lb.disabled=false; if(err) return toast(err); toast(t('actOk')); render(); };
@@ -1739,7 +1739,7 @@ function smartCard(){
   if(S.entries.some(e=>!e.demo) && (lb===undefined||lb===''||days>=14)) items.push(`<div class="note">💾 ${esc(lb?t('smBackup').replace('{n}',days):t('smBackupNever'))} <button class="btn s" id="smBk">${t('smBackupBtn')}</button></div>`);
   return `<div class="card"><h2>✨ ${t('smartT')}</h2>${items.length?items.join(''):`<div class="sub">${t('smOk')}</div>`}</div>`;
 }
-function doBackup(){ S.settings.lastBackup=new Date().toISOString(); persist(); deliver(`sonne-buchhaltung-backup-${today()}.json`, JSON.stringify(window.Lager?Object.assign({},S,{stock:Lager.data()}):S,null,1), 'application/json'); }
+function doBackup(){ S.settings.lastBackup=new Date().toISOString(); persist(); deliver(`sonne-buchhaltung-backup-${today()}.json`, JSON.stringify(window.Lager?Object.assign({},S,{stock:Lager.data(),stockLog:Lager.log()}):S,null,1), 'application/json'); }
 function parseCsvText(txt){
   txt=txt.replace(/^﻿/,''); const lines=txt.split(/\r?\n/).filter(l=>l.trim());
   const first=lines.slice(0,15).join('\n'); const delim=[';','\t',','].sort((a,b)=>(first.split(b).length)-(first.split(a).length))[0];
