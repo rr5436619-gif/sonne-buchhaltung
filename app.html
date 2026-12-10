@@ -1007,7 +1007,7 @@ const SHOP = { polarOrg: '1f421f53-8933-4f0c-8958-b93486fba166', benefit: '9f87e
 const TRIAL_KEY = 'sonne-buchhaltung-trial';
 function trialStart(){ let a=''; try{ a=localStorage.getItem(TRIAL_KEY)||''; }catch(e){}
   const b=S.settings.trialStart||''; let d=[a,b].filter(Boolean).sort()[0];
-  if(!d){ d=new Date().toISOString(); }
+  if(!d){ d=new Date().toISOString(); window.SONNE_NEW=true; }
   if(S.settings.trialStart!==d){ S.settings.trialStart=d; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
   try{ localStorage.setItem(TRIAL_KEY,d); }catch(e){} return d; }
 function trialLeft(){ const ms=Date.now()-new Date(trialStart()).getTime(); return Math.max(0, SHOP.trialDays - Math.floor(ms/86400000)); }
@@ -1025,7 +1025,7 @@ async function activateCode(code){
   if(!chk.ok) return t('actBad');
   if(chk.data && chk.data.status && chk.data.status!=='granted') return t('licRevoked');
   let res; try{ res = await polarCall('activate', {key:code, organization_id:SHOP.polarOrg, label:('Sonne Buchhaltung '+(S.settings.firm||'')).trim().slice(0,100)}); }catch(e){ return t('actNet'); }
-  if(res.ok && res.data && res.data.id){ S.settings.act={key:code, id:res.data.id, at:new Date().toISOString()}; log('license',{text:'activated'}); persist(); return ''; }
+  if(res.ok && res.data && res.data.id){ S.settings.act={key:code, id:res.data.id, at:new Date().toISOString()}; log('license',{text:'activated'}); persist(); if(window.SONNE_EV) SONNE_EV('act'); return ''; }
   if(res.status===403) return t('actUsed');
   return t('actBad'); }
 async function recheckLicense(){

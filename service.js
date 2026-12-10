@@ -57,6 +57,7 @@ function list(){ var el=$('#svL'); if(!el||!threads.length) return; var keep={};
 /* Mitteilung und Bereichsschalter vom Betreiber */
 var conf=rd(CK,{}), all=VIEWS.slice();
 function apply(){ var off=Array.isArray(conf.off)?conf.off:[]; VIEWS.length=0; all.forEach(function(v){ if(!((v==='stock'||v==='assist')&&off.includes(v))) VIEWS.push(v); }); if(!VIEWS.includes(view)) view='dash'; window.SONNE_OFF=off; }
+window.SONNE_EV=function(k){ post('/ev',{k:k}).catch(function(){}); }; trialStart(); if(window.SONNE_NEW) SONNE_EV('new');
 var bar=function(){ if(!conf.on||!conf.text||conf.hid===conf.id) return ''; var x=conf.text[LANG]||conf.text.en||conf.text.de||conf.text.ar; return x?'<div class="note" id="svBar" style="display:flex;gap:10px;align-items:flex-start;font-size:15px"><span style="flex:1" dir="auto">📣 '+esc(x)+'</span><button class="btn s" aria-label="×">✕</button></div>':''; };
 var r0=window.render;
 window.render=render=function(){ r0.apply(this,arguments); dot(); var h=bar(); if(h&&view==='dash'){ $('#main').insertAdjacentHTML('afterbegin',h); $('#svBar button').onclick=function(){ conf.hid=conf.id; wr(CK,conf); $('#svBar').remove(); }; } };

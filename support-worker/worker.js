@@ -21,9 +21,10 @@ async function over(db, req, what, max){
   const d = day();
   await db.batch([db.prepare('DELETE FROM lim WHERE d<>?').bind(d), db.prepare("INSERT OR IGNORE INTO lim VALUES (?,'salt:'||?,0)").bind(d, rnd())]);
   const salt = (await db.prepare("SELECT k FROM lim WHERE d=? AND k LIKE 'salt:%' ORDER BY rowid LIMIT 1").bind(d).first()).k;
-  const k = what+':'+(await sha(salt+(req.headers.get('CF-Connecting-IP')||''))).slice(0,24);
+  const k = what+':'+(await sha(salt+(req.headers.get('CF-Connecting-IP')||'')+(what==='usr'?req.headers.get('User-Agent')||'':''))).slice(0,24);
   const r = await db.prepare('INSERT INTO lim VALUES (?,?,1) ON CONFLICT(d,k) DO UPDATE SET c=c+1 RETURNING c').bind(d,k).first();
-  return {bad: r.c > max, undo: () => db.prepare('DELETE FROM lim WHERE d=? AND k=?').bind(d,k).run()}; }
+  return {bad: r.c > max, c: r.c}; }
+const plus = (db, k) => db.prepare('INSERT INTO cnt VALUES (?,?,1) ON CONFLICT(d,k) DO UPDATE SET c=c+1').bind(day(),k).run();
 const conf = async db => { const r = await db.prepare("SELECT v FROM conf WHERE k='app'").first(); try{ return JSON.parse(r.v); }catch(e){ return {}; } };
 async function mine(db, a){ if(!a || typeof a.id!=='string' || typeof a.tok!=='string') return null; const m = await db.prepare('SELECT * FROM msg WHERE id=?').bind(a.id).first(); return m && m.tok === await sha(a.tok) ? m : null; }
 const texts = async (db, id) => (await db.prepare('SELECT n,who,body,ts FROM txt WHERE id=? ORDER BY n').bind(id).all()).results;
@@ -37,7 +38,9 @@ async function admin(p, b, db){
     const tx = (await db.prepare('SELECT n,id,who,body,ts FROM txt WHERE id IN (SELECT id FROM msg ORDER BY upd DESC LIMIT 400) ORDER BY n').all()).results;
     const by = {}; tx.forEach(x => (by[x.id]=by[x.id]||[]).push(x));
     const cn = (await db.prepare('SELECT d,k,c FROM cnt WHERE d>=? ORDER BY d').bind(new Date(now-60*864e5).toISOString().slice(0,10)).all()).results;
-    return out({ok:true, msgs: ms.map(m => ({...m, texts: by[m.id]||[]})), cnt: cn, conf: await conf(db)}); }
+    const tot = (await db.prepare("SELECT k,SUM(c) c,MIN(d) d FROM cnt WHERE k IN ('new','act') GROUP BY k").all()).results;
+    const since = (await db.prepare('SELECT MIN(d) d FROM cnt').first()).d;
+    return out({ok:true, tot, since, msgs: ms.map(m => ({...m, texts: by[m.id]||[]})), cnt: cn, conf: await conf(db)}); }
   if(p==='/admin/msg'){
     const m = await db.prepare('SELECT id FROM msg WHERE id=?').bind(str(b.id,60)).first(); if(!m) return out({error:'not found'},404);
     if(b.del===true){ await db.batch([db.prepare('DELETE FROM txt WHERE id=?').bind(m.id), db.prepare('DELETE FROM msg WHERE id=?').bind(m.id)]); return out({ok:true}); }
@@ -60,7 +63,7 @@ export default { async fetch(req, env){
   try{
     await init(db);
     if(req.method==='GET' && p==='/config'){ const l = LANGS.includes(u.searchParams.get('l')) ? u.searchParams.get('l') : '-';
-      await db.prepare('INSERT INTO cnt VALUES (?,?,1) ON CONFLICT(d,k) DO UPDATE SET c=c+1').bind(day(),l).run();
+      await plus(db,l); if((await over(db,req,'usr',1)).c===1) await plus(db,'usr');
       const c = await conf(db); return out({on:!!c.on, id:c.id||'', text:c.text||{}, off:c.off||[]}); }
     if(req.method!=='POST') return out({error:'not found'},404);
     if(+req.headers.get('Content-Length')>40000) return out({error:'too big'},413);
@@ -76,6 +79,7 @@ export default { async fetch(req, env){
       await db.batch([db.prepare("INSERT INTO msg VALUES (?,?,?,?,?,?,?,'new','',?,?,1)").bind(id, await sha(tok), type, LANGS.includes(b.lang)?b.lang:'', str(b.ver,20), str(b.contact,120), str(b.tech,1500), now, now), db.prepare("INSERT INTO txt (id,who,body,ts) VALUES (?,'user',?,?)").bind(id,t,now)]);
       return out({ok:true,id,tok}); }
     if(p==='/thread'){ const o = []; for(const a of (Array.isArray(b.list)?b.list:[]).slice(-20)){ const m = await mine(db,a); if(m) o.push({id:m.id,type:m.type,status:m.status,ts:m.ts,texts:await texts(db,m.id)}); } return out({ok:true,list:o}); }
+    if(p==='/ev'){ if(['new','act'].includes(b.k) && !(await over(db,req,'ev',10)).bad) await plus(db,b.k); return out({ok:true}); }
     if(p==='/add'){ const m = await mine(db,b), t = str(b.text,4000); if(!m||!t) return out({error:'not found'},404); if((await over(db,req,'msg',15)).bad) return out({error:'limit'},429);
       await db.batch([db.prepare("INSERT INTO txt (id,who,body,ts) VALUES (?,'user',?,?)").bind(m.id,t,now), db.prepare("UPDATE msg SET unread=1, upd=?, status=CASE WHEN status IN ('done','no') THEN 'new' ELSE status END WHERE id=?").bind(now,m.id)]); return out({ok:true}); }
     if(p==='/remove'){ const m = await mine(db,b); if(!m) return out({error:'not found'},404); await db.batch([db.prepare('DELETE FROM txt WHERE id=?').bind(m.id), db.prepare('DELETE FROM msg WHERE id=?').bind(m.id)]); return out({ok:true}); }
