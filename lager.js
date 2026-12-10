@@ -71,6 +71,8 @@ function merge(arr){ if(!Array.isArray(arr)) return; var ch=false;
   if(ch){ write(); if(view==='stock'&&!scan) render(); } }
 window.Lager={ data:function(){return items;}, merge:function(a,b){ merge(a); mergeReps(b); }, log:function(){return reps;}, clear:function(){ items=[]; reps=[]; write(); writeReps(); try{localStorage.removeItem(DKEY);}catch(e){} },
   /* für die Server-Sicherung: nie so groß, dass die Buchungs-Sicherung gefährdet wird */
+  teamSnap:function(){ return live().slice(0,2500).map(function(i){ return {id:i.id,n:i.name,c:i.code,q:qty(i),e:firstExp(i)}; }); },
+  teamApply:function(o){ var it=items.find(function(x){return x.id===o.id&&!x.del;}), d=Math.round(+o.d); if(!it||!d||Math.abs(d)>9999) return; if(d>0) addLot(it,/^\d{4}-\d{2}-\d{2}$/.test(o.e)?o.e:'',d); else { var left=-d; fefo(it).forEach(function(l){ var x=Math.min(left,l.q); if(x>0){ l.q-=x; left-=x; } }); scanCount(it.id,-d-left); } touch(it); if(view==='stock'&&!scan&&!$('#modal').classList.contains('on')) render(); },
   forSync:function(){ return JSON.stringify(items).length+JSON.stringify(reps).length<300000?items:undefined; },
   note:function(){ var a=0,b=0; live().forEach(function(i){ var s=status(i); if(s==='expd') a++; if(s==='soon') b++; }); return a||b?'<div class="note '+(a?'bad':'')+'" style="cursor:pointer" onclick="Lager.go()">📦 '+L('dash').replace('{a}',a).replace('{b}',b)+'</div>':''; },
   go:function(){ view='stock'; try{history.replaceState(null,'','#stock');}catch(e){} render(); } };
