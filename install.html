@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Rabie Al Mehtar">
+<title>Sonne Buchhaltung – App installieren</title>
+<meta name="theme-color" content="#1f2a44">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonne Buchhaltung">
+<script>
+/* Nach der App-Store-Freigabe hier den Link eintragen, z. B. https://apps.apple.com/app/id6842845369
+   Dann öffnet jeder QR-Code auf dem iPhone direkt den App Store. */
+var APP_STORE_URL='';
+var UA=navigator.userAgent, IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/i.test(UA);
+var STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+var REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+var APP='app.html'+(REF?'?ref='+REF:'');
+if(STANDALONE) location.replace(APP);
+else if(IOS&&APP_STORE_URL) location.replace(APP_STORE_URL);
+/* iOS: Safari und App-Symbol haben getrennte Speicher. Mit Verkäufer-Code deshalb kein Manifest laden:
+   das Symbol merkt sich dann diese Adresse samt ?ref= und leitet beim Start zur App weiter. */
+if(!(IOS&&REF)){ var m=document.createElement('link'); m.rel='manifest'; m.href='manifest.webmanifest'; document.head.appendChild(m); }
+try{ if(REF) localStorage.setItem('sonne-ref',JSON.stringify({c:REF,t:Date.now()})); }catch(e){}
+var deferred=null;
+addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(window.draw) draw(); });
+addEventListener('appinstalled',function(){ deferred=null; window.installed=true; if(window.draw) draw(); });
+</script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;background:#1f2a44;color:#fff;font:17px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Sans Devanagari",Tahoma,sans-serif}
+main{max-width:460px;margin:0 auto;padding:14px 18px 110px;text-align:center}
+.top{display:flex;justify-content:flex-end}
+select{font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:#2b3757;color:#fff}
+.ico{width:64px;height:64px;border-radius:15px;display:block;margin:-34px auto 8px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px}
+.sub{color:#cfd6e8;margin:0 0 12px}
+ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px;text-align:start}
+li{display:flex;align-items:center;gap:13px;background:#fff;color:#1d2230;border-radius:14px;padding:8px 12px;font-weight:600;font-size:17px}
+li i{flex:none;width:40px;height:40px;border-radius:11px;background:#eaf2ff;color:#0a6cff;display:grid;place-items:center;font-style:normal;font-weight:800}
+li svg{width:27px;height:27px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#f5b301;color:#1f2a44;font:inherit;font-weight:800;font-size:20px;text-decoration:none;cursor:pointer;margin:0 0 10px}
+.btn.s{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45);font-size:16px;font-weight:600;padding:12px}
+.note{color:#cfd6e8;font-size:15px;margin:8px 0 14px}
+.qr{background:#fff;border-radius:16px;padding:14px;width:250px;margin:0 auto 16px}.qr svg{display:block;width:100%;height:auto}
+#arrow{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;z-index:2;background:#f5b301;color:#1f2a44;display:grid;place-items:center;font-size:26px;font-weight:800;animation:b 1s ease-in-out infinite;pointer-events:none}
+#bar{position:fixed;inset:auto 0 0 0;height:calc(64px + env(safe-area-inset-bottom));background:#1f2a44;pointer-events:none}
+@keyframes b{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#arrow{animation:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><select id="lang" aria-label="Language"></select></div>
+ <img class="ico" src="icon-192.png" alt="">
+ <h1 id="h"></h1><p class="sub" id="sub"></p>
+ <div id="box"></div>
+</main>
+<div id="bar" hidden></div>
+<div id="arrow" aria-hidden="true" hidden>↓</div>
+<script>
+var T={
+ ar:{n:'العربية',h:'ثبّت Sonne Buchhaltung على هاتفك',sub:'تجربة مجانية 7 أيام',dots:'اضغط ••• في زاوية الشاشة السفلى',share:'اضغط «مشاركة»',add:'انزل واضغط «إضافة إلى الشاشة الرئيسية»',ok:'اضغط «إضافة»',first:'ابدأ العمل من الأيقونة الجديدة على شاشتك، لا من المتصفح.',ins:'ثبّت التطبيق الآن',open:'افتح التطبيق بدون تثبيت',go:'افتح التطبيق',saf:'افتح في Safari',chr:'افتح في Chrome',inapp:'خطوة واحدة قبل التثبيت: افتح الصفحة في المتصفح.',am:'اضغط ⋮ أعلى الشاشة',aa:'اضغط «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»',desk:'وجّه كاميرا هاتفك إلى الرمز',pc:'ثبّت على هذا الكمبيوتر',done:'تم التثبيت ✓ تجد الأيقونة على شاشتك.'},
+ de:{n:'Deutsch',h:'Sonne Buchhaltung auf Ihr Handy',sub:'7 Tage kostenlos testen',dots:'Unten in der Ecke auf ••• tippen',share:'„Teilen“ tippen',add:'Nach unten scrollen: „Zum Home-Bildschirm“',ok:'„Hinzufügen“ tippen',first:'Arbeiten Sie danach über das neue Symbol, nicht im Browser.',ins:'App jetzt installieren',open:'Ohne Installation öffnen',go:'App öffnen',saf:'In Safari öffnen',chr:'In Chrome öffnen',inapp:'Vor der Installation: Seite im Browser öffnen.',am:'Oben auf ⋮ tippen',aa:'„App installieren“ oder „Zum Startbildschirm hinzufügen“',desk:'Code mit der Handykamera scannen',pc:'Auf diesem PC installieren',done:'Installiert ✓ Das Symbol ist auf Ihrem Bildschirm.'},
+ en:{n:'English',h:'Get Sonne Buchhaltung on your phone',sub:'Free 7-day trial',dots:'Tap ••• in the bottom corner',share:'Tap “Share”',add:'Scroll down: “Add to Home Screen”',ok:'Tap “Add”',first:'Then work from the new icon, not the browser.',ins:'Install the app now',open:'Open without installing',go:'Open the app',saf:'Open in Safari',chr:'Open in Chrome',inapp:'Before installing: open this page in your browser.',am:'Tap ⋮ at the top',aa:'“Install app” or “Add to Home screen”',desk:'Scan the code with your phone camera',pc:'Install on this computer',done:'Installed ✓ The icon is on your screen.'},
+ tr:{n:'Türkçe',h:'Sonne Buchhaltung’u telefonunuza yükleyin',sub:'7 gün ücretsiz deneme',dots:'Alt köşedeki ••• düğmesine dokunun',share:'“Paylaş”a dokunun',add:'Aşağı kaydırın: “Ana Ekrana Ekle”',ok:'“Ekle”ye dokunun',first:'Sonra tarayıcıdan değil, yeni simgeden çalışın.',ins:'Uygulamayı şimdi yükle',open:'Yüklemeden aç',go:'Uygulamayı aç',saf:'Safari’de aç',chr:'Chrome’da aç',inapp:'Yüklemeden önce sayfayı tarayıcıda açın.',am:'Üstteki ⋮ simgesine dokunun',aa:'“Uygulamayı yükle” veya “Ana ekrana ekle”',desk:'Kodu telefon kameranızla tarayın',pc:'Bu bilgisayara yükle',done:'Yüklendi ✓ Simge ekranınızda.'},
+ vi:{n:'Tiếng Việt',h:'Cài Sonne Buchhaltung lên điện thoại',sub:'Dùng thử miễn phí 7 ngày',dots:'Bấm ••• ở góc dưới màn hình',share:'Bấm “Chia sẻ”',add:'Cuộn xuống: “Thêm vào MH chính”',ok:'Bấm “Thêm”',first:'Sau đó dùng biểu tượng mới, không dùng trình duyệt.',ins:'Cài ứng dụng ngay',open:'Mở không cần cài',go:'Mở ứng dụng',saf:'Mở bằng Safari',chr:'Mở bằng Chrome',inapp:'Trước khi cài: mở trang này trong trình duyệt.',am:'Bấm ⋮ ở phía trên',aa:'“Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”',desk:'Quét mã bằng camera điện thoại',pc:'Cài trên máy tính này',done:'Đã cài ✓ Biểu tượng ở trên màn hình.'},
+ es:{n:'Español',h:'Instala Sonne Buchhaltung en tu móvil',sub:'7 días de prueba gratis',dots:'Pulsa ••• en la esquina inferior',share:'Pulsa «Compartir»',add:'Baja: «Añadir a pantalla de inicio»',ok:'Pulsa «Añadir»',first:'Después usa el icono nuevo, no el navegador.',ins:'Instalar la app ahora',open:'Abrir sin instalar',go:'Abrir la app',saf:'Abrir en Safari',chr:'Abrir en Chrome',inapp:'Antes de instalar: abre esta página en el navegador.',am:'Pulsa ⋮ arriba',aa:'«Instalar aplicación» o «Añadir a pantalla de inicio»',desk:'Escanea el código con la cámara del móvil',pc:'Instalar en este ordenador',done:'Instalada ✓ El icono está en tu pantalla.'},
+ fa:{n:'فارسی',h:'Sonne Buchhaltung را روی گوشی نصب کنید',sub:'۷ روز آزمایش رایگان',dots:'••• را در گوشه پایین بزنید',share:'«Share» (اشتراک‌گذاری) را بزنید',add:'پایین بروید: «Add to Home Screen»',ok:'«Add» را بزنید',first:'سپس از آیکون جدید استفاده کنید، نه از مرورگر.',ins:'همین حالا نصب کنید',open:'باز کردن بدون نصب',go:'باز کردن برنامه',saf:'باز کردن در Safari',chr:'باز کردن در Chrome',inapp:'پیش از نصب، صفحه را در مرورگر باز کنید.',am:'⋮ را در بالا بزنید',aa:'«نصب برنامه» یا «افزودن به صفحه اصلی»',desk:'کد را با دوربین گوشی اسکن کنید',pc:'نصب روی این رایانه',done:'نصب شد ✓ آیکون روی صفحه شماست.'},
+ ps:{n:'پښتو',h:'Sonne Buchhaltung په خپل موبایل کې نصب کړئ',sub:'۷ ورځې وړیا ازموینه',dots:'لاندې په کونج کې ••• ووهئ',share:'«Share» (شریکول) ووهئ',add:'ښکته لاړ شئ: «Add to Home Screen»',ok:'«Add» ووهئ',first:'بیا له نوي آیکون څخه کار واخلئ، نه له براوزر څخه.',ins:'اپ اوس نصب کړئ',open:'پرته له نصبولو خلاص کړئ',go:'اپ خلاص کړئ',saf:'په Safari کې خلاص کړئ',chr:'په Chrome کې خلاص کړئ',inapp:'تر نصبولو مخکې پاڼه په براوزر کې خلاصه کړئ.',am:'پورته ⋮ ووهئ',aa:'«Install app» یا «Add to Home screen»',desk:'کوډ د موبایل په کامره سکن کړئ',pc:'په دې کمپیوټر کې نصب کړئ',done:'نصب شو ✓ آیکون ستاسو په سکرین کې دی.'},
+ hi:{n:'हिन्दी',h:'Sonne Buchhaltung अपने फ़ोन पर लगाएँ',sub:'7 दिन मुफ़्त ट्रायल',dots:'नीचे कोने में ••• दबाएँ',share:'“शेयर करें” दबाएँ',add:'नीचे जाएँ: “होम स्क्रीन में जोड़ें”',ok:'“जोड़ें” दबाएँ',first:'फिर ब्राउज़र नहीं, नए आइकन से काम करें।',ins:'ऐप अभी इंस्टॉल करें',open:'बिना इंस्टॉल खोलें',go:'ऐप खोलें',saf:'Safari में खोलें',chr:'Chrome में खोलें',inapp:'इंस्टॉल से पहले यह पेज ब्राउज़र में खोलें।',am:'ऊपर ⋮ दबाएँ',aa:'“ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें”',desk:'फ़ोन के कैमरे से कोड स्कैन करें',pc:'इस कंप्यूटर पर इंस्टॉल करें',done:'इंस्टॉल हो गया ✓ आइकन आपकी स्क्रीन पर है।'}
+};
+var nl=(navigator.language||'de').slice(0,2), hl=location.hash.slice(1), cur=T[hl]?hl:T[nl]?nl:'de';
+var INAPP=/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Line\/|Snapchat/i.test(UA)||(ANDROID&&/; wv\)/.test(UA));
+var CHROME_IOS=/CriOS|FxiOS|EdgiOS/.test(UA), SV=+((UA.match(/Version\/(\d+)/)||[])[1]||0);
+var IPAD=IOS&&!/iPhone|iPod/.test(UA), NEWSAFARI=IOS&&!IPAD&&!CHROME_IOS&&SV>=26;
+var SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+var QR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path class="qrline" stroke="#000" d="M2 2.5h7m2 0h2m1 0h2m2 0h1m1 0h2m2 0h3m1 0h7m-33 1h1m5 0h1m2 0h1m4 0h2m1 0h2m2 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h3m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h5m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h1m1 0h1m4 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m2 0h3m1 0h4m2 0h1m-25 1h1m1 0h5m4 0h5m1 0h1m1 0h1m6 0h5m-30 1h5m2 0h2m2 0h2m4 0h7m1 0h2m1 0h2m1 0h1m-33 1h1m3 0h3m1 0h1m1 0h3m1 0h2m4 0h3m1 0h1m3 0h1m1 0h2m-31 1h1m2 0h1m2 0h1m1 0h2m1 0h1m5 0h1m2 0h1m4 0h1m1 0h5m-32 1h3m1 0h3m3 0h2m2 0h3m1 0h1m2 0h1m1 0h2m1 0h3m-27 1h1m1 0h1m2 0h1m2 0h1m4 0h1m1 0h6m1 0h2m2 0h1m1 0h2m-33 1h1m5 0h1m2 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h1m-32 1h3m1 0h1m4 0h1m3 0h3m5 0h1m2 0h3m1 0h3m-27 1h1m1 0h3m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h1m1 0h2m3 0h1m-33 1h1m1 0h1m1 0h2m1 0h8m1 0h1m1 0h10m1 0h4m-31 1h5m2 0h1m2 0h1m2 0h2m1 0h1m1 0h3m2 0h1m1 0h2m1 0h2m-32 1h1m6 0h3m1 0h1m1 0h4m2 0h4m2 0h1m1 0h6m-29 1h1m1 0h3m2 0h2m2 0h1m1 0h1m4 0h1m1 0h2m1 0h3m1 0h2m-33 1h1m1 0h4m1 0h1m2 0h3m1 0h1m1 0h6m1 0h1m2 0h2m1 0h1m2 0h1m-33 1h1m2 0h4m1 0h1m4 0h3m2 0h1m1 0h2m2 0h1m6 0h1m-32 1h1m1 0h3m4 0h2m1 0h2m2 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h1m-33 1h1m2 0h4m4 0h1m2 0h1m1 0h2m1 0h1m3 0h6m2 0h2m-25 1h1m1 0h1m1 0h3m1 0h2m1 0h2m1 0h3m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h2m2 0h3m4 0h1m1 0h3m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h2m2 0h1m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h1m2 0h1m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h2m5 0h1m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m4 0h1m4 0h2m2 0h4m-28 1h1m5 0h1m2 0h2m1 0h1m2 0h2m1 0h5m5 0h3m-31 1h7m1 0h2m1 0h1m1 0h1m3 0h1m5 0h5m3 0h1"/></svg>';
+var bare=location.host+location.pathname+location.search;
+function steps(a){ return '<ol>'+a.map(function(x){return '<li><i>'+x[0]+'</i><span>'+x[1]+'</span></li>';}).join('')+'</ol>'; }
+var waited=false;
+function draw(){
+ var t=T[cur], h='', arrow=false, $=function(i){return document.getElementById(i);};
+ document.documentElement.lang=cur; document.documentElement.dir=/^(ar|fa|ps)$/.test(cur)?'rtl':'ltr';
+ $('h').textContent=t.h; $('sub').textContent=t.sub;
+ var open='<a class="btn s" href="'+APP+'">'+t.open+'</a>';
+ if(window.installed) h='<p class="note" style="font-size:18px">'+t.done+'</p><a class="btn" href="'+APP+'">'+t.go+'</a>';
+ else if(IOS&&INAPP) h='<p class="note">'+t.inapp+'</p><a class="btn" href="x-safari-https://'+bare.replace(/"/g,'')+'">'+t.saf+'</a>'+open;
+ else if(IOS){
+  var s=[[SHARE,t.share],[PLUS,t.add],['✓',t.ok]]; if(NEWSAFARI) s.unshift(['•••',t.dots]);
+  h=steps(s)+'<p class="note">'+t.first+'</p>'+open; arrow=!CHROME_IOS&&!IPAD;
+ }
+ else if(ANDROID&&INAPP) h='<p class="note">'+t.inapp+'</p><a class="btn" href="intent://'+bare.replace(/["#;]/g,'')+'#Intent;scheme=https;package=com.android.chrome;end">'+t.chr+'</a>'+open;
+ else if(ANDROID) h=(deferred?'<button class="btn" id="ins">⬇ '+t.ins+'</button>':waited?steps([['⋮',t.am],[PLUS,t.aa]]):'')+open;
+ else h='<p class="note" style="font-size:18px">'+t.desk+'</p><div class="qr">'+QR+'</div>'+(deferred?'<button class="btn" id="ins">⬇ '+t.pc+'</button>':'')+open;
+ $('box').innerHTML=h;
+ if($('ins')) $('ins').onclick=function(){ var d=deferred; if(!d) return; deferred=null; d.prompt(); d.userChoice.then(function(){ waited=true; draw(); }); };
+ var ar=$('arrow'); ar.hidden=!arrow; $('bar').hidden=!arrow;
+ /* Safari spiegelt seine Leiste bei arabischer/persischer iPhone-Sprache */
+ if(arrow){ var rtl=/^(ar|fa|he|ur)$/.test(nl); ar.style.left=!NEWSAFARI?'calc(50% - 23px)':rtl?'14px':''; ar.style.right=NEWSAFARI&&!rtl?'14px':''; }
+}
+window.draw=draw;
+var sel=document.getElementById('lang');
+Object.keys(T).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=T[k].n; sel.appendChild(o); });
+sel.value=cur; sel.onchange=function(){ cur=sel.value; draw(); };
+draw(); setTimeout(function(){ waited=true; if(!deferred&&!window.installed) draw(); },3000);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>

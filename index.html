@@ -53,6 +53,8 @@ footer a{color:#fff}
 .wa{position:fixed;bottom:18px;inset-inline-end:18px;background:#1f8a5b;color:#fff;border-radius:40px;padding:12px 18px;text-decoration:none;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 @media(max-width:820px){.grid,ol.steps{grid-template-columns:1fr}.price{grid-template-columns:1fr}}
 </style>
+<script>/* QR-Code auf Rechnungen (?src=rechnung): am Handy direkt zur Installation */
+(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='rechnung'&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)){var r=q.get('ref');location.replace('install.html'+(r?'?ref='+encodeURIComponent(r):''));}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f2a44">
 <link rel="icon" href="icon-192.png">
@@ -246,7 +248,7 @@ render();
   var d=document.createElement('div'); d.id='sonne-ios-hint'; d.dir=rtl?'rtl':'ltr';
   d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;background:#1f2a44;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:15px/1.5 system-ui,-apple-system,sans-serif';
   d.innerHTML='<b style="display:block;margin-bottom:4px"></b><span></span><button style="display:block;margin-top:10px;width:100%;padding:9px;border:0;border-radius:10px;background:#f5b301;color:#1f2a44;font-weight:700;font-size:15px"></button>';
-  d.querySelector('b').textContent='📲 '+t[0]; d.querySelector('span').textContent=t[1]; var b=d.querySelector('button'); b.textContent=t[2];
+  var go=document.createElement('a'); go.href='install.html'+(window.SONNE_REF?'?ref='+encodeURIComponent(window.SONNE_REF):''); go.textContent='📲 '+t[0]; go.style.cssText='display:block;text-align:center;padding:11px;border-radius:10px;background:#f5b301;color:#1f2a44;font-weight:700;text-decoration:none'; d.replaceChild(go,d.querySelector('b')); var b=d.querySelector('button'); b.style.background='transparent'; b.style.color='#fff'; b.style.padding='4px'; b.textContent=t[2];
   b.onclick=function(){ try{localStorage.setItem('sonne-ios-hint','0');}catch(e){} d.remove(); };
   document.body.appendChild(d);
  }

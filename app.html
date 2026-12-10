@@ -1772,6 +1772,8 @@ applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(reche
  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
  if(!ios||standalone) return;
+ /* Safari und App-Symbol haben getrennte Speicher: wer hier schon gebucht hat, nicht zum Wechsel auffordern */
+ try{ if(realCount()>0) return; }catch(e){}
  try{ if(localStorage.getItem('sonne-ios-hint')==='0') return; }catch(e){}
  var T={
   ar:['ثبّت التطبيق على iPhone','اضغط زر المشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية». هكذا تبقى بياناتك محفوظة ويعمل التطبيق بدون إنترنت.','فهمت'],
@@ -1789,7 +1791,7 @@ applyDir(); trialStart(); render(); autoActivateFromCheckout(); setTimeout(reche
   var d=document.createElement('div'); d.id='sonne-ios-hint'; d.dir=rtl?'rtl':'ltr';
   d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;background:#1f2a44;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:15px/1.5 system-ui,-apple-system,sans-serif';
   d.innerHTML='<b style="display:block;margin-bottom:4px"></b><span></span><button style="display:block;margin-top:10px;width:100%;padding:9px;border:0;border-radius:10px;background:#f5b301;color:#1f2a44;font-weight:700;font-size:15px"></button>';
-  d.querySelector('b').textContent='📲 '+t[0]; d.querySelector('span').textContent=t[1]; var b=d.querySelector('button'); b.textContent=t[2];
+  var go=document.createElement('a'); go.href='install.html'+(window.SONNE_REF?'?ref='+encodeURIComponent(window.SONNE_REF):''); go.textContent='📲 '+t[0]; go.style.cssText='display:block;text-align:center;padding:11px;border-radius:10px;background:#f5b301;color:#1f2a44;font-weight:700;text-decoration:none'; d.replaceChild(go,d.querySelector('b')); var b=d.querySelector('button'); b.style.background='transparent'; b.style.color='#fff'; b.style.padding='4px'; b.textContent=t[2];
   b.onclick=function(){ try{localStorage.setItem('sonne-ios-hint','0');}catch(e){} d.remove(); };
   document.body.appendChild(d);
  }
